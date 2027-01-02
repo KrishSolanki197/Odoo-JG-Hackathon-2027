@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Application Category -->
+        <record id="module_category_pashumitra" model="ir.module.category">
+            <field name="name">PashuMitra Pet Care</field>
+            <field name="description">Access rights for PashuMitra veterinary clinic, grooming, boarding and front desk operations.</field>
+            <field name="sequence">25</field>
+        </record>
+
+        <!-- Odoo 19 Privilege Container -->
+        <record id="res_groups_privilege_pashumitra" model="res.groups.privilege">
+            <field name="name">PashuMitra Pet Care</field>
+            <field name="category_id" ref="module_category_pashumitra"/>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- Role Groups (least-privileged specialized roles + hierarchy) -->
+        <record id="group_pashumitra_caretaker" model="res.groups">
+            <field name="name">Caretaker</field>
+            <field name="sequence">10</field>
+            <field name="privilege_id" ref="res_groups_privilege_pashumitra"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Can view assigned boarding stays and complete daily feeding, walking, medication and photo-update tasks.</field>
+        </record>
+
+        <record id="group_pashumitra_groomer" model="res.groups">
+            <field name="name">Groomer</field>
+            <field name="sequence">20</field>
+            <field name="privilege_id" ref="res_groups_privilege_pashumitra"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Can manage assigned grooming appointments, view pet temperament/allergies, and complete grooming sessions.</field>
+        </record>
+
+        <record id="group_pashumitra_front_desk" model="res.groups">
+            <field name="name">Front Desk</field>
+            <field name="sequence">30</field>
+            <field name="privilege_id" ref="res_groups_privilege_pashumitra"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman')), (4, ref('stock.group_stock_user'))]"/>
+            <field name="comment">Can manage pet parents, pets, enquiries, appointments, boarding bookings, check-in/out and billing preparation.</field>
+        </record>
+
+        <record id="group_pashumitra_vet" model="res.groups">
+            <field name="name">Veterinarian</field>
+            <field name="sequence">40</field>
+            <field name="privilege_id" ref="res_groups_privilege_pashumitra"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('stock.group_stock_user'))]"/>
+            <field name="comment">Authorized clinical staff: full access to veterinary consultations, diagnoses, prescriptions, vaccinations and medical history.</field>
+        </record>
+
+        <record id="group_pashumitra_manager" model="res.groups">
+            <field name="name">Clinic Manager</field>
+            <field name="sequence">50</field>
+            <field name="privilege_id" ref="res_groups_privilege_pashumitra"/>
+            <field name="implied_ids" eval="[
+                (4, ref('group_pashumitra_caretaker')),
+                (4, ref('group_pashumitra_groomer')),
+                (4, ref('group_pashumitra_front_desk')),
+                (4, ref('group_pashumitra_vet')),
+                (4, ref('account.group_account_invoice')),
+                (4, ref('stock.group_stock_manager')),
+            ]"/>
+            <field name="comment">Clinic operations manager with access to schedules, boarding, inventory, invoicing, and live financial dashboards.</field>
+        </record>
+
+        <record id="group_pashumitra_admin" model="res.groups">
+            <field name="name">Clinic Administrator</field>
+            <field name="sequence">60</field>
+            <field name="privilege_id" ref="res_groups_privilege_pashumitra"/>
+            <field name="implied_ids" eval="[
+                (4, ref('group_pashumitra_manager')),
+                (4, ref('account.group_account_manager')),
+            ]"/>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">Full configuration, security, reporting and administrative access across PashuMitra.</field>
+        </record>
+    </data>
+</odoo>

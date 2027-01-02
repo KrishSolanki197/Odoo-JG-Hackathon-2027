@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_prescription_list" model="ir.ui.view">
+        <field name="name">pashumitra.prescription.list</field>
+        <field name="model">pashumitra.prescription</field>
+        <field name="arch" type="xml">
+            <list string="Prescriptions">
+                <field name="name"/>
+                <field name="prescription_date"/>
+                <field name="pet_id"/>
+                <field name="owner_id" optional="show"/>
+                <field name="veterinarian_id"/>
+                <field name="consultation_id" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'" decoration-info="state == 'draft'" decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_prescription_form" model="ir.ui.view">
+        <field name="name">pashumitra.prescription.form</field>
+        <field name="model">pashumitra.prescription</field>
+        <field name="arch" type="xml">
+            <form string="Veterinary Prescription">
+                <header>
+                    <button name="action_confirm" string="Issue Prescription" type="object" class="btn-primary" invisible="state != 'draft'" groups="pashumitra_petcare.group_pashumitra_vet"/>
+                    <button name="action_create_pharmacy_order" string="Create Pharmacy Order" type="object" class="btn-secondary" invisible="state != 'confirmed'" groups="pashumitra_petcare.group_pashumitra_vet,pashumitra_petcare.group_pashumitra_front_desk"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancelled'" groups="pashumitra_petcare.group_pashumitra_vet"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="pet_id" readonly="state != 'draft'"/>
+                            <field name="owner_id"/>
+                            <field name="consultation_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="veterinarian_id" readonly="state != 'draft'"/>
+                            <field name="prescription_date" readonly="state != 'draft'"/>
+                            <field name="sale_order_id" readonly="1" invisible="not sale_order_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Prescribed Medicines" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="dosage" placeholder="e.g. 5 ml / 1 tab"/>
+                                    <field name="frequency" placeholder="e.g. Twice daily"/>
+                                    <field name="duration" placeholder="e.g. 5 days"/>
+                                    <field name="instructions"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group string="Instructions">
+                        <field name="notes" nolabel="1" placeholder="Additional veterinarian-entered care or pharmacy instructions..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_prescription" model="ir.actions.act_window">
+        <field name="name">Prescriptions</field>
+        <field name="res_model">pashumitra.prescription</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

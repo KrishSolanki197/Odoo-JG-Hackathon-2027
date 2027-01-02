@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pet_list" model="ir.ui.view">
+        <field name="name">pashumitra.pet.list</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="arch" type="xml">
+            <list string="Pets">
+                <field name="pet_code"/>
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="species" widget="badge"/>
+                <field name="breed"/>
+                <field name="age_display"/>
+                <field name="current_weight"/>
+                <field name="temperament" widget="badge" decoration-danger="temperament == 'reactive'" decoration-warning="temperament == 'anxious'" decoration-success="temperament == 'calm'"/>
+                <field name="has_active_membership" optional="show"/>
+                <field name="overdue_vaccine_count" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pet_kanban" model="ir.ui.view">
+        <field name="name">pashumitra.pet.kanban</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="pet_code"/>
+                <field name="owner_id"/>
+                <field name="species"/>
+                <field name="breed"/>
+                <field name="temperament"/>
+                <field name="current_weight"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex gap-2 align-items-center">
+                            <field name="image_1920" widget="image" class="o_kanban_image rounded" options="{'size': [56, 56]}"/>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <strong><field name="name"/></strong>
+                                    <span class="badge text-bg-light"><field name="pet_code"/></span>
+                                </div>
+                                <div class="small text-muted"><field name="species"/> · <field name="breed"/></div>
+                                <div class="small"><field name="owner_id"/></div>
+                                <div class="mt-1">
+                                    <field name="temperament" widget="badge" decoration-danger="temperament == 'reactive'" decoration-warning="temperament == 'anxious'" decoration-success="temperament == 'calm'"/>
+                                    <span class="small ms-2 text-muted"><field name="current_weight"/> kg</span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_pet_form" model="ir.ui.view">
+        <field name="name">pashumitra.pet.form</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="arch" type="xml">
+            <form string="Pet Profile">
+                <header>
+                    <button name="action_print_health_card" string="Digital Health Card (PDF)" type="object" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_weights" type="object" class="oe_stat_button" icon="fa-line-chart">
+                            <field name="weight_count" widget="statinfo" string="Weights"/>
+                        </button>
+                        <button name="action_view_appointments" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="appointment_count" widget="statinfo" string="Appointments"/>
+                        </button>
+                        <button name="action_view_consultations" type="object" class="oe_stat_button" icon="fa-stethoscope" groups="pashumitra_petcare.group_pashumitra_vet">
+                            <field name="consultation_count" widget="statinfo" string="Visits"/>
+                        </button>
+                        <button name="action_view_vaccinations" type="object" class="oe_stat_button" icon="fa-medkit">
+                            <field name="vaccination_count" widget="statinfo" string="Vaccines"/>
+                        </button>
+                        <button name="action_view_boardings" type="object" class="oe_stat_button" icon="fa-home">
+                            <field name="boarding_count" widget="statinfo" string="Boarding"/>
+                        </button>
+                    </div>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <span class="text-muted"><field name="pet_code"/></span>
+                        <h1><field name="name" placeholder="Pet Name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identity &amp; Ownership">
+                            <field name="owner_id"/>
+                            <field name="owner_phone"/>
+                            <field name="owner_email"/>
+                            <field name="species"/>
+                            <field name="breed"/>
+                            <field name="gender"/>
+                            <field name="is_neutered"/>
+                            <field name="color"/>
+                            <field name="microchip_number"/>
+                        </group>
+                        <group string="Health &amp; Temperament">
+                            <field name="date_of_birth"/>
+                            <field name="age_display"/>
+                            <field name="current_weight"/>
+                            <field name="temperament" widget="badge"/>
+                            <field name="requires_senior_groomer"/>
+                            <field name="has_active_membership"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Allergies &amp; Care Notes" name="care">
+                            <group>
+                                <field name="allergies" placeholder="Medication, food, or shampoo allergies..."/>
+                                <field name="chronic_conditions" placeholder="Ongoing conditions noted by clinic..."/>
+                                <field name="dietary_preferences" placeholder="Preferred diet, feeding schedule..."/>
+                            </group>
+                        </page>
+                        <page string="Weight History" name="weights">
+                            <field name="weight_ids">
+                                <list editable="bottom">
+                                    <field name="measured_date"/>
+                                    <field name="weight_kg"/>
+                                    <field name="recorded_by_id"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Vaccinations" name="vaccinations">
+                            <field name="vaccination_ids" readonly="1">
+                                <list decoration-danger="state == 'overdue'" decoration-success="state == 'administered'">
+                                    <field name="name"/>
+                                    <field name="vaccine_product_id"/>
+                                    <field name="administered_date"/>
+                                    <field name="next_due_date"/>
+                                    <field name="lot_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Consultations" name="consultations" groups="pashumitra_petcare.group_pashumitra_vet">
+                            <field name="consultation_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="visit_date"/>
+                                    <field name="veterinarian_id"/>
+                                    <field name="weight_kg"/>
+                                    <field name="diagnosis"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Documents &amp; Certificates" name="documents">
+                            <field name="document_ids" widget="many2many_binary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pet_search" model="ir.ui.view">
+        <field name="name">pashumitra.pet.search</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="arch" type="xml">
+            <search string="Search Pets">
+                <field name="name"/>
+                <field name="pet_code"/>
+                <field name="owner_id"/>
+                <field name="breed"/>
+                <filter name="filter_dogs" string="Dogs" domain="[('species', '=', 'dog')]"/>
+                <filter name="filter_cats" string="Cats" domain="[('species', '=', 'cat')]"/>
+                <filter name="filter_senior_groom" string="Needs Senior Groomer" domain="[('requires_senior_groomer', '=', True)]"/>
+                <group>
+                    <filter name="group_owner" string="Pet Parent" context="{'group_by': 'owner_id'}"/>
+                    <filter name="group_species" string="Species" context="{'group_by': 'species'}"/>
+                    <filter name="group_temperament" string="Temperament" context="{'group_by': 'temperament'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_pet" model="ir.actions.act_window">
+        <field name="name">Pets</field>
+        <field name="res_model">pashumitra.pet</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_pet_search"/>
+    </record>
+</odoo>

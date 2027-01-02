@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_inherit_pashumitra" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.pashumitra</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_pets" type="object" class="oe_stat_button" icon="fa-paw" invisible="not is_pet_parent and pet_count == 0">
+                    <field name="pet_count" widget="statinfo" string="Pets"/>
+                </button>
+                <button name="action_view_appointments" type="object" class="oe_stat_button" icon="fa-calendar" invisible="appointment_count == 0">
+                    <field name="appointment_count" widget="statinfo" string="Appts"/>
+                </button>
+                <button name="action_view_boardings" type="object" class="oe_stat_button" icon="fa-home" invisible="boarding_count == 0">
+                    <field name="boarding_count" widget="statinfo" string="Boarding"/>
+                </button>
+            </div>
+            <notebook position="inside">
+                <page string="PashuMitra Pet Parent" name="pashumitra_info">
+                    <group>
+                        <group>
+                            <field name="is_pet_parent"/>
+                            <field name="pet_parent_type"/>
+                            <field name="preferred_contact_channel"/>
+                            <field name="has_active_wellness"/>
+                        </group>
+                        <group>
+                            <field name="emergency_contact_name"/>
+                            <field name="emergency_contact_phone"/>
+                        </group>
+                    </group>
+                    <field name="pet_ids" readonly="1">
+                        <list>
+                            <field name="pet_code"/>
+                            <field name="name"/>
+                            <field name="species" widget="badge"/>
+                            <field name="breed"/>
+                            <field name="temperament" widget="badge"/>
+                            <field name="current_weight"/>
+                        </list>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_pet_parents" model="ir.actions.act_window">
+        <field name="name">Pet Parents</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('is_pet_parent', '=', True)]</field>
+        <field name="context">{'default_is_pet_parent': True}</field>
+    </record>
+</odoo>

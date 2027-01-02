@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pashumitra_dashboard_form" model="ir.ui.view">
+        <field name="name">pashumitra.dashboard.form</field>
+        <field name="model">pashumitra.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="PashuMitra Dashboard" create="false" edit="false" delete="false">
+                <sheet class="pm_dashboard">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <div>
+                            <h2 class="mb-0 pm_title">PashuMitra Clinic Dashboard</h2>
+                            <small class="text-muted">Live metrics · Ahmedabad, Gujarat · Clinic Hours: 9:00 AM – 8:00 PM IST</small>
+                        </div>
+                        <field name="currency_id" invisible="1"/>
+                    </div>
+
+                    <!-- Financial Summary Cards -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <div class="card pm_kpi_card border-start border-4 border-success">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">Revenue Today</div>
+                                    <div class="fs-3 fw-bold text-success"><field name="revenue_today"/></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card pm_kpi_card border-start border-4 border-primary">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">This Week</div>
+                                    <div class="fs-3 fw-bold text-primary"><field name="revenue_week"/></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card pm_kpi_card border-start border-4 border-info">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">This Month</div>
+                                    <div class="fs-3 fw-bold text-info"><field name="revenue_month"/></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card pm_kpi_card border-start border-4 border-danger">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">Pending Payments</div>
+                                    <div class="fs-3 fw-bold text-danger"><field name="pending_payments"/></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Operations & Occupancy Row -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <div class="card pm_kpi_card">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">Today's Appointments</div>
+                                    <div class="fs-3 fw-bold"><field name="appointments_today"/></div>
+                                    <div class="small text-muted">Confirmed upcoming: <field name="appointments_confirmed" class="oe_inline"/></div>
+                                    <button name="action_open_appointments" string="Open Schedule" type="object" class="btn btn-sm btn-link p-0 mt-1"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card pm_kpi_card">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">Kennel Occupancy</div>
+                                    <div class="fs-3 fw-bold"><field name="kennel_occupancy_pct"/>%</div>
+                                    <div class="small text-muted">
+                                        Dogs: <field name="dog_kennels_occupied" class="oe_inline"/>/<field name="dog_kennels_total" class="oe_inline"/> |
+                                        Cats: <field name="cat_kennels_occupied" class="oe_inline"/>/<field name="cat_kennels_total" class="oe_inline"/>
+                                    </div>
+                                    <button name="action_open_boardings" string="View Boarding" type="object" class="btn btn-sm btn-link p-0 mt-1"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card pm_kpi_card">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">Enquiry Conversion</div>
+                                    <div class="fs-3 fw-bold"><field name="enquiry_conversion_pct"/>%</div>
+                                    <div class="small text-muted"><field name="converted_enquiries" class="oe_inline"/> / <field name="total_enquiries" class="oe_inline"/> converted</div>
+                                    <button name="action_open_enquiries" string="Open Pipeline" type="object" class="btn btn-sm btn-link p-0 mt-1"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card pm_kpi_card">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">Active Wellness Plans</div>
+                                    <div class="fs-3 fw-bold text-success"><field name="active_memberships_count"/></div>
+                                    <div class="small text-muted">10% pharmacy discount active</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alerts Row -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <div class="card pm_kpi_card border-start border-4 border-warning">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">Vaccine Alerts</div>
+                                    <div class="fs-4 fw-bold text-warning">
+                                        <field name="upcoming_vaccines_count" class="oe_inline"/> Due (7d) ·
+                                        <span class="text-danger"><field name="overdue_vaccines_count" class="oe_inline"/> Overdue</span>
+                                    </div>
+                                    <button name="action_open_vaccinations_due" string="Review Vaccines" type="object" class="btn btn-sm btn-link p-0 mt-1"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card pm_kpi_card border-start border-4 border-warning">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">Low-Stock Items</div>
+                                    <div class="fs-4 fw-bold text-warning"><field name="low_stock_count"/></div>
+                                    <button name="action_open_low_stock" string="Inspect Stock" type="object" class="btn btn-sm btn-link p-0 mt-1"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card pm_kpi_card border-start border-4 border-danger">
+                                <div class="card-body">
+                                    <div class="text-muted small text-uppercase">Expiring / Expired Batches (30d)</div>
+                                    <div class="fs-4 fw-bold text-danger"><field name="expiring_lots_count"/></div>
+                                    <button name="action_open_expiring_lots" string="Inspect Lots" type="object" class="btn btn-sm btn-link p-0 mt-1"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Breakdown & Best-Sellers -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card pm_kpi_card">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3">Revenue by Service Category (This Month)</h5>
+                                    <group>
+                                        <field name="rev_medical"/>
+                                        <field name="rev_pharmacy"/>
+                                        <field name="rev_grooming"/>
+                                        <field name="rev_boarding"/>
+                                        <field name="rev_wellness"/>
+                                    </group>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card pm_kpi_card">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3">Best-Selling Pharmacy Items</h5>
+                                    <field name="best_selling_summary" widget="html" readonly="1" nolabel="1"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_dashboard" model="ir.actions.act_window">
+        <field name="name">Dashboard</field>
+        <field name="res_model">pashumitra.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

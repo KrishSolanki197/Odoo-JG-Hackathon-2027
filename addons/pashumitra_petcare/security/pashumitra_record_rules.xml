@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- ===================== PORTAL ISOLATION RULES ===================== -->
+        <record id="rule_pet_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Pets Only</field>
+            <field name="model_id" ref="model_pashumitra_pet"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('owner_id', 'child_of', [user.commercial_partner_id.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_pet_weight_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Pet Weight History</field>
+            <field name="model_id" ref="model_pashumitra_pet_weight"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('pet_id.owner_id', 'child_of', [user.commercial_partner_id.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_appointment_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Appointments Only</field>
+            <field name="model_id" ref="model_pashumitra_appointment"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('owner_id', 'child_of', [user.commercial_partner_id.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_consultation_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Finalized Consultations</field>
+            <field name="model_id" ref="model_pashumitra_consultation"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('pet_id.owner_id', 'child_of', [user.commercial_partner_id.id]), ('state', '=', 'done')]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_prescription_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Prescriptions</field>
+            <field name="model_id" ref="model_pashumitra_prescription"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('pet_id.owner_id', 'child_of', [user.commercial_partner_id.id]), ('state', '=', 'confirmed')]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_prescription_line_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Prescription Lines</field>
+            <field name="model_id" ref="model_pashumitra_prescription_line"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('prescription_id.pet_id.owner_id', 'child_of', [user.commercial_partner_id.id]), ('prescription_id.state', '=', 'confirmed')]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_vaccination_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Vaccinations</field>
+            <field name="model_id" ref="model_pashumitra_vaccination"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('pet_id.owner_id', 'child_of', [user.commercial_partner_id.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_boarding_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Boarding Reservations</field>
+            <field name="model_id" ref="model_pashumitra_boarding"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('owner_id', 'child_of', [user.commercial_partner_id.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_boarding_task_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Boarding Care Updates</field>
+            <field name="model_id" ref="model_pashumitra_boarding_care_task"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('boarding_id.owner_id', 'child_of', [user.commercial_partner_id.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_wellness_membership_portal" model="ir.rule">
+            <field name="name">Pet Parent: Own Wellness Memberships</field>
+            <field name="model_id" ref="model_pashumitra_wellness_membership"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">[('owner_id', 'child_of', [user.commercial_partner_id.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- ===================== STAFF ROLE ISOLATION RULES ===================== -->
+        <!-- Groomer sees grooming appointments assigned to them (or unassigned grooming slots) -->
+        <record id="rule_appointment_groomer" model="ir.rule">
+            <field name="name">Groomer: Grooming Appointments</field>
+            <field name="model_id" ref="model_pashumitra_appointment"/>
+            <field name="groups" eval="[(4, ref('group_pashumitra_groomer'))]"/>
+            <field name="domain_force">[('service_type', '=', 'grooming')]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Caretaker sees assigned or active boarding care tasks -->
+        <record id="rule_boarding_task_caretaker" model="ir.rule">
+            <field name="name">Caretaker: Boarding Care Tasks</field>
+            <field name="model_id" ref="model_pashumitra_boarding_care_task"/>
+            <field name="groups" eval="[(4, ref('group_pashumitra_caretaker'))]"/>
+            <field name="domain_force">['|', ('caretaker_id.user_id', '=', user.id), ('caretaker_id', '=', False)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Front Desk / Vet / Manager full internal access rules to prevent union-restriction conflicts -->
+        <record id="rule_appointment_internal_all" model="ir.rule">
+            <field name="name">Clinic Staff: All Appointments</field>
+            <field name="model_id" ref="model_pashumitra_appointment"/>
+            <field name="groups" eval="[(4, ref('group_pashumitra_front_desk')), (4, ref('group_pashumitra_vet')), (4, ref('group_pashumitra_caretaker')), (4, ref('group_pashumitra_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="rule_boarding_task_internal_all" model="ir.rule">
+            <field name="name">Clinic Staff: All Boarding Care Tasks</field>
+            <field name="model_id" ref="model_pashumitra_boarding_care_task"/>
+            <field name="groups" eval="[(4, ref('group_pashumitra_front_desk')), (4, ref('group_pashumitra_vet')), (4, ref('group_pashumitra_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Medical records: only Vet, Manager, Admin (and Portal own finalized) -->
+        <record id="rule_consultation_clinical" model="ir.rule">
+            <field name="name">Clinical Staff: All Consultations</field>
+            <field name="model_id" ref="model_pashumitra_consultation"/>
+            <field name="groups" eval="[(4, ref('group_pashumitra_vet')), (4, ref('group_pashumitra_manager')), (4, ref('group_pashumitra_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="rule_prescription_clinical" model="ir.rule">
+            <field name="name">Clinical Staff: All Prescriptions</field>
+            <field name="model_id" ref="model_pashumitra_prescription"/>
+            <field name="groups" eval="[(4, ref('group_pashumitra_vet')), (4, ref('group_pashumitra_manager')), (4, ref('group_pashumitra_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="rule_prescription_line_clinical" model="ir.rule">
+            <field name="name">Clinical Staff: All Prescription Lines</field>
+            <field name="model_id" ref="model_pashumitra_prescription_line"/>
+            <field name="groups" eval="[(4, ref('group_pashumitra_vet')), (4, ref('group_pashumitra_manager')), (4, ref('group_pashumitra_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- ===================== MULTI-COMPANY SAFETY ===================== -->
+        <record id="rule_appointment_company" model="ir.rule">
+            <field name="name">Appointment multi-company</field>
+            <field name="model_id" ref="model_pashumitra_appointment"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_boarding_company" model="ir.rule">
+            <field name="name">Boarding multi-company</field>
+            <field name="model_id" ref="model_pashumitra_boarding"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_enquiry_company" model="ir.rule">
+            <field name="name">Enquiry multi-company</field>
+            <field name="model_id" ref="model_pashumitra_enquiry"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_wellness_membership_company" model="ir.rule">
+            <field name="name">Wellness Membership multi-company</field>
+            <field name="model_id" ref="model_pashumitra_wellness_membership"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

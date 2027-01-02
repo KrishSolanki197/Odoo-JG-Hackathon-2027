@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Physical Rooms & Grooming Bay: exactly 2 consultation rooms and 1 grooming bay -->
+        <record id="resource_consult_room_1" model="pashumitra.clinic.resource">
+            <field name="name">Consultation Room 1</field>
+            <field name="code">CR-01</field>
+            <field name="resource_type">consultation_room</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="resource_consult_room_2" model="pashumitra.clinic.resource">
+            <field name="name">Consultation Room 2</field>
+            <field name="code">CR-02</field>
+            <field name="resource_type">consultation_room</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="resource_grooming_bay_1" model="pashumitra.clinic.resource">
+            <field name="name">Grooming Bay 1</field>
+            <field name="code">GB-01</field>
+            <field name="resource_type">grooming_bay</field>
+            <field name="capacity">1</field>
+        </record>
+
+        <!-- Dog Boarding Kennels: D-01 through D-08 (8 separate dog kennels) -->
+        <record id="kennel_dog_01" model="pashumitra.kennel">
+            <field name="name">Dog Kennel D-01</field>
+            <field name="code">D-01</field>
+            <field name="species_type">dog</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_dog_02" model="pashumitra.kennel">
+            <field name="name">Dog Kennel D-02</field>
+            <field name="code">D-02</field>
+            <field name="species_type">dog</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_dog_03" model="pashumitra.kennel">
+            <field name="name">Dog Kennel D-03</field>
+            <field name="code">D-03</field>
+            <field name="species_type">dog</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_dog_04" model="pashumitra.kennel">
+            <field name="name">Dog Kennel D-04</field>
+            <field name="code">D-04</field>
+            <field name="species_type">dog</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_dog_05" model="pashumitra.kennel">
+            <field name="name">Dog Kennel D-05</field>
+            <field name="code">D-05</field>
+            <field name="species_type">dog</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_dog_06" model="pashumitra.kennel">
+            <field name="name">Dog Kennel D-06</field>
+            <field name="code">D-06</field>
+            <field name="species_type">dog</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_dog_07" model="pashumitra.kennel">
+            <field name="name">Dog Kennel D-07</field>
+            <field name="code">D-07</field>
+            <field name="species_type">dog</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_dog_08" model="pashumitra.kennel">
+            <field name="name">Dog Kennel D-08</field>
+            <field name="code">D-08</field>
+            <field name="species_type">dog</field>
+            <field name="capacity">1</field>
+        </record>
+
+        <!-- Cat Boarding Kennels: C-01 through C-04 (4 separate cat kennels) -->
+        <record id="kennel_cat_01" model="pashumitra.kennel">
+            <field name="name">Cat Kennel C-01</field>
+            <field name="code">C-01</field>
+            <field name="species_type">cat</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_cat_02" model="pashumitra.kennel">
+            <field name="name">Cat Kennel C-02</field>
+            <field name="code">C-02</field>
+            <field name="species_type">cat</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_cat_03" model="pashumitra.kennel">
+            <field name="name">Cat Kennel C-03</field>
+            <field name="code">C-03</field>
+            <field name="species_type">cat</field>
+            <field name="capacity">1</field>
+        </record>
+        <record id="kennel_cat_04" model="pashumitra.kennel">
+            <field name="name">Cat Kennel C-04</field>
+            <field name="code">C-04</field>
+            <field name="species_type">cat</field>
+            <field name="capacity">1</field>
+        </record>
+    </data>
+</odoo>

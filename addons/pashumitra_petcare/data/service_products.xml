@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Product Categories -->
+        <record id="categ_pashumitra_services" model="product.category">
+            <field name="name">PashuMitra Services</field>
+        </record>
+        <record id="categ_pashumitra_pharmacy" model="product.category">
+            <field name="name">PashuMitra Pharmacy</field>
+        </record>
+        <record id="categ_pashumitra_petfood" model="product.category">
+            <field name="name">PashuMitra Pet Food</field>
+        </record>
+
+        <!-- Core Service Products (No hardcoded GST percentages; configure taxes via Odoo Accounting) -->
+        <record id="product_vet_consultation" model="product.product">
+            <field name="name">Veterinary Consultation (20 min)</field>
+            <field name="default_code">PM-VET-20</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="categ_pashumitra_services"/>
+            <field name="list_price">500.0</field>
+            <field name="pashumitra_category">medical</field>
+            <field name="description_sale">20-minute general veterinary consultation with physical examination.</field>
+        </record>
+
+        <record id="product_puppy_starter_pack" model="product.product">
+            <field name="name">Puppy Starter Pack</field>
+            <field name="default_code">PM-PKG-PUPPY</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="categ_pashumitra_services"/>
+            <field name="list_price">4500.0</field>
+            <field name="pashumitra_category">wellness</field>
+            <field name="description_sale">Includes 3 core vaccinations, deworming, 2 vet check-ups, and 1 beginner bath.</field>
+        </record>
+
+        <record id="product_full_grooming" model="product.product">
+            <field name="name">Full Grooming Session (60 min)</field>
+            <field name="default_code">PM-GRM-60</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="categ_pashumitra_services"/>
+            <field name="list_price">1500.0</field>
+            <field name="pashumitra_category">grooming</field>
+            <field name="description_sale">60-minute bath, haircut, nail trim, and ear cleaning.</field>
+        </record>
+
+        <record id="product_annual_wellness_plan" model="product.product">
+            <field name="name">Annual Wellness Plan</field>
+            <field name="default_code">PM-PKG-ANNUAL</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="categ_pashumitra_services"/>
+            <field name="list_price">8000.0</field>
+            <field name="pashumitra_category">wellness</field>
+            <field name="description_sale">Unlimited general consultations, annual booster shots, and 10% discount on eligible pharmacy items for 1 year.</field>
+        </record>
+
+        <record id="product_pet_boarding" model="product.product">
+            <field name="name">Pet Boarding (Per Night)</field>
+            <field name="default_code">PM-BRD-NIGHT</field>
+            <field name="type">service</field>
+            <field name="categ_id" ref="categ_pashumitra_services"/>
+            <field name="list_price">900.0</field>
+            <field name="pashumitra_category">boarding</field>
+            <field name="description_sale">Overnight accommodation (dog/cat separated), 2 meals/day, walks, and daily photo updates.</field>
+        </record>
+
+        <!-- Service Package Master Definitions -->
+        <record id="package_puppy_starter" model="pashumitra.service.package">
+            <field name="name">Puppy Starter Pack</field>
+            <field name="code">PKG-PUPPY</field>
+            <field name="product_id" ref="product_puppy_starter_pack"/>
+            <field name="package_type">starter</field>
+            <field name="validity_days">180</field>
+            <field name="pharmacy_discount_percent">0.0</field>
+            <field name="unlimited_consultations" eval="False"/>
+            <field name="description">3 core vaccinations, deworming, 2 veterinary check-ups, and 1 beginner bath.</field>
+        </record>
+
+        <record id="benefit_puppy_vax" model="pashumitra.package.benefit">
+            <field name="package_id" ref="package_puppy_starter"/>
+            <field name="sequence">10</field>
+            <field name="name">Core Vaccinations</field>
+            <field name="benefit_type">vaccination</field>
+            <field name="quantity_included">3</field>
+        </record>
+        <record id="benefit_puppy_deworm" model="pashumitra.package.benefit">
+            <field name="package_id" ref="package_puppy_starter"/>
+            <field name="sequence">20</field>
+            <field name="name">Deworming Session</field>
+            <field name="benefit_type">deworming</field>
+            <field name="quantity_included">1</field>
+        </record>
+        <record id="benefit_puppy_checkup" model="pashumitra.package.benefit">
+            <field name="package_id" ref="package_puppy_starter"/>
+            <field name="sequence">30</field>
+            <field name="name">Veterinary Check-ups</field>
+            <field name="benefit_type">checkup</field>
+            <field name="product_id" ref="product_vet_consultation"/>
+            <field name="quantity_included">2</field>
+        </record>
+        <record id="benefit_puppy_bath" model="pashumitra.package.benefit">
+            <field name="package_id" ref="package_puppy_starter"/>
+            <field name="sequence">40</field>
+            <field name="name">Beginner Bath</field>
+            <field name="benefit_type">grooming</field>
+            <field name="product_id" ref="product_full_grooming"/>
+            <field name="quantity_included">1</field>
+        </record>
+
+        <record id="package_annual_wellness" model="pashumitra.service.package">
+            <field name="name">Annual Wellness Plan</field>
+            <field name="code">PKG-WELLNESS</field>
+            <field name="product_id" ref="product_annual_wellness_plan"/>
+            <field name="package_type">wellness</field>
+            <field name="validity_days">365</field>
+            <field name="pharmacy_discount_percent">10.0</field>
+            <field name="unlimited_consultations" eval="True"/>
+            <field name="description">Unlimited general consultations, annual booster shots, and 10% discount on eligible pharmacy purchases.</field>
+        </record>
+
+        <record id="benefit_annual_consult" model="pashumitra.package.benefit">
+            <field name="package_id" ref="package_annual_wellness"/>
+            <field name="sequence">10</field>
+            <field name="name">Unlimited General Consultations</field>
+            <field name="benefit_type">checkup</field>
+            <field name="product_id" ref="product_vet_consultation"/>
+            <field name="quantity_included">0</field>
+            <field name="is_unlimited" eval="True"/>
+        </record>
+        <record id="benefit_annual_booster" model="pashumitra.package.benefit">
+            <field name="package_id" ref="package_annual_wellness"/>
+            <field name="sequence">20</field>
+            <field name="name">Annual Booster Shots</field>
+            <field name="benefit_type">booster</field>
+            <field name="quantity_included">2</field>
+        </record>
+        <record id="benefit_annual_pharmacy" model="pashumitra.package.benefit">
+            <field name="package_id" ref="package_annual_wellness"/>
+            <field name="sequence">30</field>
+            <field name="name">10% Discount on Eligible Pharmacy Products</field>
+            <field name="benefit_type">pharmacy_discount</field>
+            <field name="quantity_included">0</field>
+            <field name="is_unlimited" eval="True"/>
+        </record>
+    </data>
+</odoo>
