@@ -4,7 +4,8 @@
         <field name="name">pashumitra.enquiry.list</field>
         <field name="model">pashumitra.enquiry</field>
         <field name="arch" type="xml">
-            <list string="Customer Enquiries">
+            <list string="Customer Enquiries" decoration-danger="is_urgent">
+                <field name="is_urgent" widget="boolean_toggle" readonly="1"/>
                 <field name="name"/>
                 <field name="enquiry_date"/>
                 <field name="source" widget="badge"/>
@@ -33,6 +34,9 @@
                     <field name="stage" widget="statusbar" statusbar_visible="new,contacted,qualified,converted"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not is_urgent">
+                        <strong>Urgent:</strong> contact this pet parent now.
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
                     </div>
@@ -53,6 +57,16 @@
                             <field name="is_converted" invisible="1"/>
                         </group>
                     </group>
+                    <div class="pm_assistant p-3 mb-3">
+                        <h4>Enquiry Assistant</h4>
+                        <field name="message_text" placeholder="Paste the WhatsApp message here, e.g. My dog Bruno is not eating. Can I come tomorrow at 11 am?"/>
+                        <button name="action_analyse_message" string="Analyse Message" type="object" class="btn-primary my-2" icon="fa-magic"/>
+                        <group>
+                            <field name="is_urgent"/>
+                            <field name="analysis_source" invisible="not analysis_source"/>
+                            <field name="suggested_reply" widget="CopyClipboardText" invisible="not suggested_reply"/>
+                        </group>
+                    </div>
                     <group string="Conversion Links" invisible="not appointment_id and not boarding_id">
                         <field name="appointment_id" invisible="not appointment_id"/>
                         <field name="boarding_id" invisible="not boarding_id"/>
@@ -71,12 +85,14 @@
         <field name="name">pashumitra.enquiry.kanban</field>
         <field name="model">pashumitra.enquiry</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="stage" class="pm_enquiry_kanban">
+            <kanban default_group_by="stage" class="pm_enquiry_kanban" default_order="is_urgent desc, enquiry_date desc">
+                <field name="is_urgent"/>
                 <templates>
                     <t t-name="card">
                         <strong class="fs-5"><field name="contact_name"/></strong>
                         <div class="text-muted small"><field name="contact_phone"/></div>
                         <div class="my-1">
+                            <span class="badge rounded-pill text-bg-danger me-1" t-if="record.is_urgent.raw_value">Urgent</span>
                             <span class="badge rounded-pill pm_badge"><field name="service_type"/></span>
                         </div>
                         <div class="small"><field name="pet_id"/></div>
@@ -99,6 +115,7 @@
                 <field name="contact_name"/>
                 <field name="contact_phone"/>
                 <field name="owner_id"/>
+                <filter name="filter_urgent" string="Urgent" domain="[('is_urgent', '=', True)]"/>
                 <filter name="filter_whatsapp" string="WhatsApp" domain="[('source', '=', 'whatsapp')]"/>
                 <filter name="filter_call" string="Phone Call" domain="[('source', '=', 'call')]"/>
                 <filter name="filter_walk_in" string="Walk-in" domain="[('source', '=', 'walk_in')]"/>

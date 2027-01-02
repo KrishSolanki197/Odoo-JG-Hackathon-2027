@@ -141,6 +141,11 @@ class PashuMitraDashboard(models.TransientModel):
         digits=(5, 1),
     )
 
+    urgent_enquiries_count = fields.Integer(
+        string="Urgent Enquiries",
+        compute="_compute_metrics",
+    )
+
     # Alerts and inventory
     upcoming_vaccines_count = fields.Integer(
         string="Vaccines Due (7 Days)",
@@ -630,6 +635,13 @@ class PashuMitraDashboard(models.TransientModel):
             rec.kennel_occupancy_pct = occ_pct
 
             rec.total_enquiries = total_enq
+            rec.urgent_enquiries_count = Enquiry.search_count(
+                [
+                    ("company_id", "=", company.id),
+                    ("is_urgent", "=", True),
+                    ("stage", "in", ("new", "contacted", "qualified")),
+                ]
+            )
             rec.converted_enquiries = conv_enq
             rec.enquiry_conversion_pct = conv_pct
 

@@ -9,6 +9,7 @@ from . import service_package
 from . import wellness_membership
 from . import appointment
 from . import enquiry
+from . import enquiry_assistant
 from . import consultation
 from . import prescription
 from . import vaccination
