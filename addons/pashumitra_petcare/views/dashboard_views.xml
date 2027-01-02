@@ -6,12 +6,14 @@
         <field name="arch" type="xml">
             <form string="PashuMitra Dashboard" create="false" edit="false" delete="false">
                 <sheet class="pm_dashboard">
-                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-                        <div>
-                            <h2 class="mb-0 pm_title">PashuMitra Clinic Dashboard</h2>
-                            <small class="text-muted">Live metrics · Ahmedabad, Gujarat · Clinic Hours: 9:00 AM – 8:00 PM IST</small>
-                        </div>
-                        <field name="currency_id" invisible="1"/>
+                    <div class="pm_hero mb-3">
+                        <img src="/pashumitra_petcare/static/src/img/logo.png" alt="PashuMitra Pet Care" class="pm_logo mb-2"/>
+                        <div>Clinic · Grooming · Boarding — Ahmedabad · 9:00 AM – 8:00 PM</div>
+                        <button name="action_new_enquiry" type="object" string="New Enquiry" icon="fa-comments" class="btn btn-light me-2 mt-2"/>
+<button name="action_new_appointment" type="object" string="Book Appointment" icon="fa-calendar" class="btn btn-light me-2 mt-2"/>
+<button name="action_new_boarding" type="object" string="New Boarding" icon="fa-home" class="btn btn-light me-2 mt-2"/>
+<button name="action_new_pet" type="object" string="Add Pet" icon="fa-paw" class="btn btn-light me-2 mt-2"/>
+<field name="currency_id" invisible="1"/>
                     </div>
 
                     <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert" invisible="not urgent_enquiries_count">
@@ -135,19 +137,21 @@
                         </div>
                     </div>
 
-                    <!-- Revenue Breakdown & Best-Sellers -->
+                    <div class="card pm_kpi_card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Today's Schedule</h5>
+                            <field name="today_schedule_html" nolabel="1" readonly="1"/>
+                        </div>
+                    </div>
+
+                    <!-- Revenue and Best-Sellers -->
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="card pm_kpi_card">
                                 <div class="card-body">
                                     <h5 class="card-title mb-3">Revenue by Service Category (This Month)</h5>
-                                    <group>
-                                        <field name="rev_medical"/>
-                                        <field name="rev_pharmacy"/>
-                                        <field name="rev_grooming"/>
-                                        <field name="rev_boarding"/>
-                                        <field name="rev_wellness"/>
-                                    </group>
+                                    <field name="rev_medical" invisible="1"/><field name="rev_pharmacy" invisible="1"/><field name="rev_grooming" invisible="1"/><field name="rev_boarding" invisible="1"/><field name="rev_wellness" invisible="1"/>
+<field name="revenue_chart_html" nolabel="1" readonly="1"/>
                                 </div>
                             </div>
                         </div>

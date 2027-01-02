@@ -3,6 +3,7 @@
     <!-- Root App Menu -->
     <menuitem id="menu_pashumitra_root"
               name="PashuMitra"
+              web_icon="pashumitra_petcare,static/description/icon.png"
               sequence="10"
               groups="pashumitra_petcare.group_pashumitra_caretaker,pashumitra_petcare.group_pashumitra_groomer,pashumitra_petcare.group_pashumitra_front_desk,pashumitra_petcare.group_pashumitra_vet,pashumitra_petcare.group_pashumitra_manager"/>
 
