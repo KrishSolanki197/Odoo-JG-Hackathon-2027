@@ -118,10 +118,10 @@ class PashumitraEnquiry(models.Model):
         'Enquiry reference must be unique!',
     )
 
-    @api.depends('appointment_id', 'boarding_id', 'stage')
+    @api.depends('appointment_id', 'boarding_id')
     def _compute_is_converted(self):
         for rec in self:
-            rec.is_converted = bool(rec.appointment_id or rec.boarding_id or rec.stage == 'converted')
+            rec.is_converted = bool(rec.appointment_id or rec.boarding_id)
 
     @api.onchange('owner_id')
     def _onchange_owner_id(self):
@@ -138,6 +138,12 @@ class PashumitraEnquiry(models.Model):
         for rec in self:
             if rec.stage == 'lost' and not (rec.lost_reason or '').strip():
                 raise ValidationError(_('Please provide a Lost Reason when marking an enquiry as Lost.'))
+
+    @api.constrains('stage', 'appointment_id', 'boarding_id')
+    def _check_converted_has_booking(self):
+        for rec in self:
+            if rec.stage == 'converted' and not (rec.appointment_id or rec.boarding_id):
+                raise ValidationError(_('Use a Convert button: an enquiry is Converted only when a booking exists.'))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -194,6 +200,10 @@ class PashumitraEnquiry(models.Model):
             raise UserError(_('Enquiry "%s" has already been converted. Duplicate conversion is not allowed.', self.name))
         if self.stage == 'lost':
             raise UserError(_('Cannot convert a lost enquiry.'))
+        if self.service_type in ('boarding', 'package', 'pharmacy'):
+            raise UserError(_('This service category cannot be booked as an appointment.'))
+        if not self.preferred_datetime:
+            raise UserError(_('Please set a Preferred Slot before converting to an appointment.'))
         owner = self._ensure_owner_for_conversion()
         if not self.pet_id:
             raise UserError(_('Please select or create the Pet on this enquiry before converting to an appointment.'))
@@ -202,7 +212,7 @@ class PashumitraEnquiry(models.Model):
         if self.service_type == 'vaccination':
             appt_type = 'vaccination'
 
-        start_dt = self.preferred_datetime or fields.Datetime.now()
+        start_dt = self.preferred_datetime
         service_product = self.requested_service_id
         if not service_product:
             xml_id = (

@@ -438,6 +438,7 @@ class PashuMitraDashboard(models.TransientModel):
                 [
                     ("company_id", "=", company.id),
                     ("state", "=", "confirmed"),
+                    ("start_datetime", ">=", fields.Datetime.now()),
                 ]
             )
 
@@ -646,15 +647,19 @@ class PashuMitraDashboard(models.TransientModel):
     # ---------------------------------------------------------
 
     def action_open_appointments(self):
-        return self.env.ref("pashumitra_petcare.action_pashumitra_appointment").read()[
-            0
-        ]
+        return self.env["ir.actions.actions"]._for_xml_id(
+            "pashumitra_petcare.action_pashumitra_appointment"
+        )
 
     def action_open_boardings(self):
-        return self.env.ref("pashumitra_petcare.action_pashumitra_boarding").read()[0]
+        return self.env["ir.actions.actions"]._for_xml_id(
+            "pashumitra_petcare.action_pashumitra_boarding"
+        )
 
     def action_open_enquiries(self):
-        return self.env.ref("pashumitra_petcare.action_pashumitra_enquiry").read()[0]
+        return self.env["ir.actions.actions"]._for_xml_id(
+            "pashumitra_petcare.action_pashumitra_enquiry"
+        )
 
     def action_open_vaccinations_due(self):
 

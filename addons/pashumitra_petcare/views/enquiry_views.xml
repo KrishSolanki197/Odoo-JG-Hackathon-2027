@@ -27,7 +27,7 @@
                 <header>
                     <button name="action_mark_contacted" string="Mark Contacted" type="object" invisible="stage != 'new'"/>
                     <button name="action_mark_qualified" string="Mark Qualified" type="object" invisible="stage not in ('new', 'contacted')"/>
-                    <button name="action_convert_to_appointment" string="Convert to Appointment" type="object" class="btn-primary" invisible="is_converted or stage == 'lost'"/>
+                    <button name="action_convert_to_appointment" string="Convert to Appointment" type="object" class="btn-primary" invisible="is_converted or stage == 'lost' or service_type in ('boarding', 'package', 'pharmacy')"/>
                     <button name="action_convert_to_boarding" string="Convert to Boarding" type="object" class="btn-secondary" invisible="is_converted or stage == 'lost' or service_type != 'boarding'"/>
                     <button name="action_mark_lost" string="Mark Lost" type="object" invisible="is_converted or stage == 'lost'"/>
                     <field name="stage" widget="statusbar" statusbar_visible="new,contacted,qualified,converted"/>
@@ -71,18 +71,19 @@
         <field name="name">pashumitra.enquiry.kanban</field>
         <field name="model">pashumitra.enquiry</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="stage">
-                <field name="name"/>
-                <field name="contact_name"/>
-                <field name="source"/>
-                <field name="service_type"/>
-                <field name="pet_id"/>
+            <kanban default_group_by="stage" class="pm_enquiry_kanban">
                 <templates>
                     <t t-name="card">
-                        <strong><field name="contact_name"/></strong>
-                        <div class="text-muted small"><field name="name"/> · <field name="source"/></div>
-                        <div class="small mt-1"><field name="service_type"/></div>
-                        <div class="small text-primary"><field name="pet_id"/></div>
+                        <strong class="fs-5"><field name="contact_name"/></strong>
+                        <div class="text-muted small"><field name="contact_phone"/></div>
+                        <div class="my-1">
+                            <span class="badge rounded-pill pm_badge"><field name="service_type"/></span>
+                        </div>
+                        <div class="small"><field name="pet_id"/></div>
+                        <div class="small text-muted d-flex justify-content-between border-top pt-1 mt-1">
+                            <field name="name"/>
+                            <field name="source"/>
+                        </div>
                     </t>
                 </templates>
             </kanban>
@@ -116,5 +117,9 @@
         <field name="res_model">pashumitra.enquiry</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_enquiry_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record your first enquiry</p>
+            <p>Log calls, walk-ins and WhatsApp messages, then convert them into bookings.</p>
+        </field>
     </record>
 </odoo>
