@@ -406,7 +406,7 @@ class PashumitraAppointment(models.Model):
             for rec in self:
                 stype = vals.get('service_type', rec.service_type)
                 start_dt = fields.Datetime.to_datetime(vals['start_datetime'])
-                rec_vals = dict(vals, end_datetime=start_dt + timedelta(minutes=SERVICE_DURATIONS_MINUTES.get(stype, 20)))
+                rec_vals = dict(vals, end_datetime=start_dt + timedelta(minutes=SERVICE_DURATIONS_MINUTES.get(stype, 20)), reminder_sent=False)
                 super(PashumitraAppointment, rec).write(rec_vals)
             return True
         if 'start_datetime' in vals:
@@ -522,6 +522,53 @@ class PashumitraAppointment(models.Model):
             'target': 'current',
         }
 
+    def _get_eligible_wellness_membership(self):
+        """Return an active wellness membership matching pet, owner, company, and appointment date."""
+        self.ensure_one()
+        appt_date = (
+            self._utc_to_ist(self.start_datetime).date()
+            if self.start_datetime else fields.Date.context_today(self)
+        )
+        return self.env['pashumitra.wellness.membership'].search([
+            ('company_id', '=', self.company_id.id),
+            ('owner_id', '=', self.owner_id.id),
+            ('pet_id', '=', self.pet_id.id),
+            ('state', '=', 'active'),
+            ('start_date', '<=', appt_date),
+            ('expiry_date', '>=', appt_date),
+        ], limit=1)
+
+    def _redeem_appointment_benefit_if_needed(self, membership):
+        """Record checkup/consultation benefit consumption once per appointment (idempotent)."""
+        self.ensure_one()
+        if not membership or self.service_type != 'vet_consultation':
+            return False
+        ref = f'Appointment {self.name}'
+        Usage = self.env['pashumitra.wellness.benefit.usage']
+        existing = Usage.search([
+            ('membership_id', '=', membership.id),
+            ('reference', '=', ref),
+        ], limit=1)
+        if existing:
+            return existing
+        checkup_benefit = membership.package_id.benefit_ids.filtered(
+            lambda b: b.benefit_type == 'checkup'
+        )[:1]
+        if not checkup_benefit:
+            return False
+        # For unlimited consultations or remaining limited check-ups, consume safely via model validation
+        if checkup_benefit.is_unlimited:
+            return membership.action_consume_benefit(checkup_benefit, quantity=1, reference=ref)
+        used = sum(
+            Usage.sudo().search([
+                ('membership_id', '=', membership.id),
+                ('benefit_id', '=', checkup_benefit.id),
+            ]).mapped('quantity_used')
+        )
+        if used < checkup_benefit.quantity_included:
+            return membership.action_consume_benefit(checkup_benefit, quantity=1, reference=ref)
+        return False
+
     def action_create_sale_order(self):
         self.ensure_one()
         if self.sale_order_id:
@@ -545,19 +592,42 @@ class PashumitraAppointment(models.Model):
             raise UserError(_('Please select a Service product on this appointment before creating a Sales Order.'))
 
         cat = 'grooming' if self.service_type == 'grooming' else 'medical'
+        membership = self.membership_id or self._get_eligible_wellness_membership()
+        price_unit = product.lst_price
+        line_name = product.display_name
+        redeemed = False
+        if membership and self.service_type == 'vet_consultation':
+            if membership.unlimited_consultations:
+                price_unit = 0.0
+                line_name = _('%s (Covered by %s)', product.display_name, membership.name)
+                redeemed = self._redeem_appointment_benefit_if_needed(membership)
+            else:
+                redeemed = self._redeem_appointment_benefit_if_needed(membership)
+                if redeemed:
+                    price_unit = 0.0
+                    line_name = _('%s (Package Benefit – %s)', product.display_name, membership.name)
+
         order = self.env['sale.order'].create({
             'partner_id': self.owner_id.id,
             'pashumitra_pet_id': self.pet_id.id,
             'pashumitra_appointment_id': self.id,
+            'pashumitra_membership_id': membership.id if membership else False,
             'origin': self.name,
             'order_line': [(0, 0, {
                 'product_id': product.id,
+                'name': line_name,
                 'product_uom_qty': 1.0,
-                'price_unit': product.lst_price,
+                'price_unit': price_unit,
                 'pashumitra_category': cat,
             })],
         })
-        self.sale_order_id = order
+        order.action_apply_wellness_discount()
+        vals = {'sale_order_id': order.id}
+        if membership and (redeemed or order.pashumitra_membership_id):
+            vals['membership_id'] = membership.id
+        elif membership and self.service_type == 'vet_consultation' and membership.unlimited_consultations:
+            vals['membership_id'] = membership.id
+        self.write(vals)
         return {
             'type': 'ir.actions.act_window',
             'name': _('Sales Order'),
@@ -576,8 +646,14 @@ class PashumitraAppointment(models.Model):
         if isinstance(target_date, str):
             target_date = fields.Date.from_string(target_date)
         duration = SERVICE_DURATIONS_MINUTES.get(service_type, 20)
-        pet = self.env['pashumitra.pet'].sudo().browse(pet_id) if pet_id else self.env['pashumitra.pet']
-        needs_senior = bool(pet and pet.exists() and pet.temperament in ('anxious', 'reactive'))
+        needs_senior = False
+        if pet_id:
+            # Verify caller's read access to the requested pet before reading temperament (prevents IDOR)
+            pet = self.env['pashumitra.pet'].browse(int(pet_id))
+            pet.check_access('read')
+            if not pet.exists():
+                return []
+            needs_senior = pet.temperament in ('anxious', 'reactive')
 
         if service_type == 'grooming':
             staff_domain = [('role', '=', 'groomer'), ('active', '=', True)]

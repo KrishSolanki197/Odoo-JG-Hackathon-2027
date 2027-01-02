@@ -4,7 +4,7 @@
         <field name="name">pashumitra.boarding.care.task.list</field>
         <field name="model">pashumitra.boarding.care.task</field>
         <field name="arch" type="xml">
-            <list string="Daily Boarding Care Checklist" decoration-success="is_completed" decoration-warning="not is_completed and task_type == 'medication'">
+            <list string="Daily Boarding Care Checklist" decoration-success="is_completed" decoration-muted="is_cancelled" decoration-warning="not is_completed and not is_cancelled and task_type == 'medication'">
                 <field name="due_datetime"/>
                 <field name="boarding_id"/>
                 <field name="kennel_id"/>
@@ -13,7 +13,8 @@
                 <field name="name"/>
                 <field name="caretaker_id"/>
                 <field name="is_completed"/>
-                <button name="action_mark_completed" string="Done" type="object" icon="fa-check" invisible="is_completed"/>
+                <field name="is_cancelled" optional="show"/>
+                <button name="action_mark_completed" string="Done" type="object" icon="fa-check" invisible="is_completed or is_cancelled"/>
             </list>
         </field>
     </record>
@@ -24,8 +25,8 @@
         <field name="arch" type="xml">
             <form string="Boarding Care Task">
                 <header>
-                    <button name="action_mark_completed" string="Mark Completed" type="object" class="btn-primary" invisible="is_completed"/>
-                    <button name="action_reopen" string="Reopen" type="object" invisible="not is_completed"/>
+                    <button name="action_mark_completed" string="Mark Completed" type="object" class="btn-primary" invisible="is_completed or is_cancelled"/>
+                    <button name="action_reopen" string="Reopen" type="object" invisible="not is_completed or is_cancelled"/>
                 </header>
                 <sheet>
                     <group>
@@ -40,6 +41,7 @@
                             <field name="due_datetime"/>
                             <field name="caretaker_id"/>
                             <field name="is_completed"/>
+                            <field name="is_cancelled" readonly="1"/>
                             <field name="completed_datetime"/>
                             <field name="completed_by_id"/>
                         </group>
@@ -65,7 +67,7 @@
                 <field name="pet_id"/>
                 <field name="kennel_id"/>
                 <field name="caretaker_id"/>
-                <filter name="filter_pending" string="Pending" domain="[('is_completed', '=', False)]"/>
+                <filter name="filter_pending" string="Pending" domain="[('is_completed', '=', False), ('is_cancelled', '=', False)]"/>
                 <filter name="filter_medication" string="Medication" domain="[('task_type', '=', 'medication')]"/>
                 <filter name="filter_feeding" string="Feeding" domain="[('task_type', '=', 'feeding')]"/>
                 <group>

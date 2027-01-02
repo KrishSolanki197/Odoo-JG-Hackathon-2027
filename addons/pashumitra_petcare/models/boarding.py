@@ -3,6 +3,7 @@ from datetime import datetime, time, timedelta
 import pytz
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_compare
 
 CLINIC_TZ = pytz.timezone('Asia/Kolkata')
 ACTIVE_BOARDING_STATES = ('draft', 'confirmed', 'checked_in')
@@ -156,12 +157,35 @@ class PashumitraBoarding(models.Model):
             rec.total_amount = nights * (rec.rate_per_night or 0.0)
             rec.advance_required = round(rec.total_amount * 0.5, 2)
 
+    def _compute_tax_included(self, untaxed_amount):
+        """Compute tax-included amount using Odoo's native tax engine on the boarding product."""
+        self.ensure_one()
+        if not untaxed_amount:
+            return 0.0
+        product = self.env.ref('pashumitra_petcare.product_pet_boarding', raise_if_not_found=False)
+        if not product or not product.taxes_id:
+            return round(untaxed_amount, 2)
+        taxes = product.taxes_id.filtered(lambda t: t.company_id == self.company_id)
+        if not taxes:
+            return round(untaxed_amount, 2)
+        res = taxes.compute_all(
+            untaxed_amount,
+            currency=self.currency_id,
+            quantity=1.0,
+            product=product,
+            partner=self.owner_id,
+        )
+        return res['total_included']
+
     @api.depends(
         'total_amount',
+        'owner_id',
+        'company_id',
         'invoice_ids.state',
         'invoice_ids.payment_state',
         'invoice_ids.amount_total',
         'invoice_ids.amount_residual',
+        'invoice_ids.amount_untaxed',
         'invoice_ids.move_type',
     )
     def _compute_payment_totals(self):
@@ -172,14 +196,24 @@ class PashumitraBoarding(models.Model):
             posted_refunds = rec.invoice_ids.filtered(
                 lambda m: m.state == 'posted' and m.move_type == 'out_refund'
             )
-            paid_inv = sum((m.amount_total - m.amount_residual) for m in posted_invs)
-            paid_ref = sum((m.amount_total - m.amount_residual) for m in posted_refunds)
+            # Treat 'paid' and 'in_payment' invoices as received per Odoo accounting state
+            paid_inv = sum(
+                m.amount_total if m.payment_state in ('paid', 'in_payment')
+                else (m.amount_total - m.amount_residual)
+                for m in posted_invs
+            )
+            paid_ref = sum(
+                m.amount_total if m.payment_state in ('paid', 'in_payment')
+                else (m.amount_total - m.amount_residual)
+                for m in posted_refunds
+            )
             received = max(0.0, paid_inv - paid_ref)
             invoiced_total = sum(m.amount_total for m in posted_invs) - sum(m.amount_total for m in posted_refunds)
+            invoiced_untaxed = sum(m.amount_untaxed for m in posted_invs) - sum(m.amount_untaxed for m in posted_refunds)
+            unbilled_untaxed = max(0.0, round((rec.total_amount or 0.0) - invoiced_untaxed, 2))
+            expected_total = invoiced_total + rec._compute_tax_included(unbilled_untaxed)
             rec.advance_received = received
-            # Balance compares against invoiced total (when tax applies) or quoted stay total
-            target = max(rec.total_amount, invoiced_total)
-            rec.outstanding_balance = max(0.0, target - received)
+            rec.outstanding_balance = max(0.0, round(expected_total - received, 2))
 
     def _compute_care_task_count(self):
         for rec in self:
@@ -291,8 +325,33 @@ class PashumitraBoarding(models.Model):
         for rec in self:
             if rec.state != 'confirmed':
                 raise UserError(_('Reservation "%s" must be Confirmed before check-in.', rec.name))
+            rounding = rec.currency_id.rounding or 0.01
+            if rec.advance_required > 0:
+                if rec.advance_invoice_id and rec.advance_invoice_id.state == 'cancel':
+                    raise UserError(_(
+                        'Cannot check in "%s": the advance invoice %s was cancelled. '
+                        'Create and collect a valid 50%% advance invoice first.',
+                        rec.name, rec.advance_invoice_id.name,
+                    ))
+                if rec.advance_invoice_id and rec.advance_invoice_id.state != 'posted':
+                    raise UserError(_(
+                        'Cannot check in "%s": advance invoice %s is not posted/paid yet.',
+                        rec.name, rec.advance_invoice_id.name or _('Draft'),
+                    ))
+                required_with_tax = (
+                    rec.advance_invoice_id.amount_total
+                    if rec.advance_invoice_id and rec.advance_invoice_id.state == 'posted'
+                    else rec._compute_tax_included(rec.advance_required)
+                )
+                if float_compare(rec.advance_received, required_with_tax, precision_rounding=rounding) < 0:
+                    raise UserError(_(
+                        'Cannot check in "%(name)s": required 50%% advance of %(req).2f '
+                        'has not been received yet (received: %(got).2f). '
+                        'Please post and register payment on the advance invoice first.',
+                        name=rec.name, req=required_with_tax, got=rec.advance_received,
+                    ))
             rec.state = 'checked_in'
-            if not rec.care_task_ids:
+            if not rec.care_task_ids.filtered(lambda t: not t.is_cancelled):
                 rec.action_generate_care_tasks()
 
     def action_cancel(self):
@@ -301,6 +360,44 @@ class PashumitraBoarding(models.Model):
                 raise UserError(_('Checked-out stays cannot be cancelled.'))
             if rec.state == 'checked_in':
                 raise UserError(_('Cannot cancel an active checked-in stay. Complete checkout instead.'))
+
+            # Never silently cancel or delete posted accounting records.
+            posted_invs = rec.invoice_ids.filtered(
+                lambda m: m.state == 'posted' and m.move_type == 'out_invoice'
+            )
+            posted_refs = rec.invoice_ids.filtered(
+                lambda m: m.state == 'posted' and m.move_type == 'out_refund'
+            )
+            net_posted = sum(posted_invs.mapped('amount_total')) - sum(posted_refs.mapped('amount_total'))
+            rounding = rec.currency_id.rounding or 0.01
+            if posted_invs and float_compare(net_posted, 0.0, precision_rounding=rounding) > 0:
+                inv_names = ', '.join(posted_invs.mapped('name'))
+                raise UserError(_(
+                    'Cannot cancel boarding "%(name)s" because posted invoice(s) exist (%(invs)s) '
+                    'with net amount %(amt).2f. Issue and post a Credit Note first to reverse the accounting entry.',
+                    name=rec.name, invs=inv_names, amt=net_posted,
+                ))
+
+            # Safely cancel linked draft invoices
+            draft_invs = rec.invoice_ids.filtered(lambda m: m.state == 'draft')
+            if draft_invs:
+                draft_label = _('Draft')
+                draft_names = ', '.join(draft_invs.mapped(lambda m: m.name or draft_label))
+                draft_invs.button_cancel()
+                rec.message_post(
+                    body=_('Draft invoice(s) cancelled with boarding reservation: %s.', draft_names),
+                    subtype_xmlid='mail.mt_note',
+                )
+
+            # Stop pending care tasks while keeping completed tasks for audit history
+            pending_tasks = rec.care_task_ids.filtered(lambda t: not t.is_completed and not t.is_cancelled)
+            if pending_tasks:
+                pending_tasks.sudo().write({'is_cancelled': True})
+                rec.message_post(
+                    body=_('%s pending care task(s) cancelled with boarding reservation.', len(pending_tasks)),
+                    subtype_xmlid='mail.mt_note',
+                )
+
             rec.state = 'cancelled'
 
     def action_reset_draft(self):
@@ -316,6 +413,8 @@ class PashumitraBoarding(models.Model):
             [('role', '=', 'caretaker'), ('active', '=', True)], limit=1
         )
         for rec in self:
+            if rec.state in ('cancelled', 'checked_out'):
+                raise UserError(_('Cannot generate care tasks for a cancelled or checked-out reservation.'))
             if rec.nights <= 0:
                 continue
             created = 0
@@ -363,6 +462,8 @@ class PashumitraBoarding(models.Model):
     def action_create_advance_invoice(self):
         """Create standard Odoo invoice for the 50% boarding advance."""
         self.ensure_one()
+        if self.state in ('cancelled', 'checked_out'):
+            raise UserError(_('Cannot create an advance invoice for a cancelled or checked-out boarding reservation.'))
         if self.advance_invoice_id and self.advance_invoice_id.state != 'cancel':
             return {
                 'type': 'ir.actions.act_window',

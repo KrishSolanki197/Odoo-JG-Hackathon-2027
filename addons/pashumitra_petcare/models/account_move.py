@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class AccountMove(models.Model):
@@ -44,6 +44,17 @@ class AccountMove(models.Model):
         string='Payment Mode',
         help='Informational mode recorded alongside standard Odoo payment registration (Cash/Card/UPI).',
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        moves = super().create(vals_list)
+        # Keep originating appointment.invoice_id synchronized when invoices are created
+        for move in moves:
+            if move.move_type == 'out_invoice' and move.pashumitra_appointment_id:
+                appt = move.pashumitra_appointment_id
+                if not appt.invoice_id or appt.invoice_id.state == 'cancel':
+                    appt.sudo().write({'invoice_id': move.id})
+        return moves
 
 
 class AccountMoveLine(models.Model):

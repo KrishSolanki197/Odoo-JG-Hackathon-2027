@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from datetime import timedelta
 from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 
 class ProductTemplate(models.Model):
@@ -111,3 +112,47 @@ class StockLot(models.Model):
                 subtype_xmlid='mail.mt_note',
             )
             lot.pashumitra_expiry_alert_logged = True
+
+
+class StockMove(models.Model):
+    _inherit = 'stock.move'
+
+    def _is_outgoing_customer_move(self):
+        self.ensure_one()
+        return (
+            (self.picking_id and self.picking_id.picking_type_code == 'outgoing')
+            or self.location_dest_id.usage == 'customer'
+        )
+
+    def _check_no_expired_outgoing_lots(self):
+        """Hard-block expired lots on outgoing customer deliveries (cannot be bypassed by skip_expired)."""
+        now = fields.Datetime.now()
+        for move in self:
+            if not move._is_outgoing_customer_move():
+                continue
+            for ml in move.move_line_ids:
+                if ml.quantity <= 0:
+                    continue
+                lot = ml.lot_id
+                if lot and lot.expiration_date and lot.expiration_date <= now:
+                    raise UserError(_(
+                        'Cannot deliver expired lot "%(lot)s" for product "%(product)s" '
+                        '(expired on %(date)s). Replace with a valid non-expired batch.',
+                        lot=lot.name,
+                        product=ml.product_id.display_name,
+                        date=lot.expiration_date.strftime('%Y-%m-%d'),
+                    ))
+
+    def _action_done(self, cancel_backorder=False):
+        self._check_no_expired_outgoing_lots()
+        return super()._action_done(cancel_backorder=cancel_backorder)
+
+
+class StockPicking(models.Model):
+    _inherit = 'stock.picking'
+
+    def button_validate(self):
+        outgoing = self.filtered(lambda p: p.picking_type_code == 'outgoing')
+        if outgoing:
+            outgoing.move_ids._check_no_expired_outgoing_lots()
+        return super().button_validate()
