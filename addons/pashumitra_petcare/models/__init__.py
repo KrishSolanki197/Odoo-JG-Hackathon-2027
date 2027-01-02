@@ -9,6 +9,7 @@ from . import service_package
 from . import wellness_membership
 from . import appointment
 from . import enquiry
+from . import enquiry_assistant
 from . import consultation
 from . import prescription
 from . import vaccination
@@ -19,3 +20,4 @@ from . import sale_order
 from . import account_move
 from . import stock_lot
 from . import dashboard
+from . import dashboard_extras
