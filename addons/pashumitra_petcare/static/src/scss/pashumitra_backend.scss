@@ -1,6 +1,6 @@
 // PashuMitra Pet Care – Scoped Odoo 19 Backend Styles
 .pm_dashboard {
-    max-width: 100%;
+    max-width: 1320px !important;
 
     .pm_title {
         color: #0f766e;
@@ -8,9 +8,24 @@
     }
 
     .pm_kpi_card {
-        border-radius: 0.5rem;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-        background: #ffffff;
+        border-radius: 0.75rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
         height: 100%;
+        transition: box-shadow 0.2s, transform 0.2s;
+
+        &:hover {
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .text-uppercase {
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
     }
+}
+
+.pm_enquiry_kanban .pm_badge {
+    background: #ccfbf1;
+    color: #115e59;
 }

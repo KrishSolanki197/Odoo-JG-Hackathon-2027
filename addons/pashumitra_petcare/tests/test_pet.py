@@ -45,3 +45,15 @@ class TestPetAndEnquiry(PashumitraTestCommon):
         self.assertTrue(enq.appointment_id)
         with self.assertRaises(UserError):
             enq.action_convert_to_appointment()
+
+    def test_enquiry_rejects_wrong_or_fake_conversion(self):
+        enq = self.env['pashumitra.enquiry'].create({
+            'owner_id': self.owner_a.id,
+            'pet_id': self.dog_calm.id,
+            'service_type': 'boarding',
+            'preferred_datetime': self.ist_to_utc(1, 11, 0),
+        })
+        with self.assertRaises(UserError):
+            enq.action_convert_to_appointment()
+        with self.assertRaises(ValidationError):
+            enq.stage = 'converted'
