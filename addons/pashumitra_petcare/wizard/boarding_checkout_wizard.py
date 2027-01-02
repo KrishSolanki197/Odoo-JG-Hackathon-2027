@@ -37,16 +37,30 @@ class BoardingCheckoutWizard(models.TransientModel):
     pending_task_count = fields.Integer(string='Incomplete Care Tasks', compute='_compute_pending_tasks')
     checkout_notes = fields.Text(string='Handover / Checkout Notes')
 
-    @api.depends('total_stay_charge', 'advance_received', 'extra_charges', 'boarding_id.invoice_ids.state')
+    @api.depends('total_stay_charge', 'advance_received', 'extra_charges', 'boarding_id.invoice_ids.state', 'boarding_id.invoice_ids.amount_total', 'boarding_id.invoice_ids.amount_untaxed', 'boarding_id.invoice_ids.move_type')
     def _compute_balance_to_bill(self):
         for rec in self:
-            total_due = (rec.total_stay_charge or 0.0) + (rec.extra_charges or 0.0)
-            rec.balance_to_bill = max(0.0, total_due - (rec.advance_received or 0.0))
+            boarding = rec.boarding_id
+            if not boarding:
+                rec.balance_to_bill = 0.0
+                continue
+            target_untaxed = (rec.total_stay_charge or 0.0) + max(0.0, rec.extra_charges or 0.0)
+            target_with_tax = boarding._compute_tax_included(target_untaxed)
+            # Include existing posted invoices' actual taxed total minus refunds, plus tax-computed unbilled portion
+            posted_invs = boarding.invoice_ids.filtered(lambda m: m.state == 'posted' and m.move_type == 'out_invoice')
+            posted_refs = boarding.invoice_ids.filtered(lambda m: m.state == 'posted' and m.move_type == 'out_refund')
+            invoiced_untaxed = sum(posted_invs.mapped('amount_untaxed')) - sum(posted_refs.mapped('amount_untaxed'))
+            invoiced_total = sum(posted_invs.mapped('amount_total')) - sum(posted_refs.mapped('amount_total'))
+            unbilled_untaxed = max(0.0, round(target_untaxed - invoiced_untaxed, 2))
+            expected_total = invoiced_total + boarding._compute_tax_included(unbilled_untaxed) if posted_invs else target_with_tax
+            rec.balance_to_bill = max(0.0, round(expected_total - (rec.advance_received or 0.0), 2))
 
-    @api.depends('boarding_id.care_task_ids.is_completed')
+    @api.depends('boarding_id.care_task_ids.is_completed', 'boarding_id.care_task_ids.is_cancelled')
     def _compute_pending_tasks(self):
         for rec in self:
-            rec.pending_task_count = len(rec.boarding_id.care_task_ids.filtered(lambda t: not t.is_completed))
+            rec.pending_task_count = len(
+                rec.boarding_id.care_task_ids.filtered(lambda t: not t.is_completed and not t.is_cancelled)
+            )
 
     def action_confirm_checkout(self):
         self.ensure_one()
@@ -56,36 +70,49 @@ class BoardingCheckoutWizard(models.TransientModel):
         if self.extra_charges < 0:
             raise UserError(_('Extra charges cannot be negative.'))
 
-        # Calculate already-invoiced untaxed boarding amount to avoid double billing advance
-        posted_or_draft_invs = boarding.invoice_ids.filtered(
+        # Net previously invoiced untaxed amount (invoices minus credit notes, excluding cancelled)
+        active_invs = boarding.invoice_ids.filtered(
             lambda m: m.move_type == 'out_invoice' and m.state != 'cancel'
         )
-        already_invoiced_untaxed = sum(posted_or_draft_invs.mapped('amount_untaxed'))
-        target_untaxed = (boarding.total_amount or 0.0) + (self.extra_charges or 0.0)
-        to_invoice_amount = max(0.0, round(target_untaxed - already_invoiced_untaxed, 2))
+        active_refs = boarding.invoice_ids.filtered(
+            lambda m: m.move_type == 'out_refund' and m.state != 'cancel'
+        )
+        already_invoiced_untaxed = round(
+            sum(active_invs.mapped('amount_untaxed')) - sum(active_refs.mapped('amount_untaxed')), 2
+        )
+        stay_total_untaxed = round(boarding.total_amount or 0.0, 2)
+        extra_untaxed = round(self.extra_charges or 0.0, 2)
+        target_untaxed = round(stay_total_untaxed + extra_untaxed, 2)
+        to_invoice_untaxed = max(0.0, round(target_untaxed - already_invoiced_untaxed, 2))
 
         created_inv = False
-        if self.create_final_invoice and to_invoice_amount > 0.0:
+        if self.create_final_invoice and to_invoice_untaxed > 0.0:
             product = boarding._get_boarding_product()
-            lines = [(0, 0, {
-                'product_id': product.id,
-                'name': _('Boarding Final Balance – %s (%s, %s night(s))', boarding.pet_id.name, boarding.kennel_id.code, boarding.nights),
-                'quantity': 1.0,
-                'price_unit': max(0.0, round(boarding.total_amount - already_invoiced_untaxed, 2)) if self.extra_charges else to_invoice_amount,
-                'tax_ids': [(6, 0, product.taxes_id.ids)],
-                'pashumitra_category': 'boarding',
-            })]
-            if self.extra_charges > 0 and max(0.0, round(boarding.total_amount - already_invoiced_untaxed, 2)) >= 0:
-                extra_amt = to_invoice_amount - max(0.0, round(boarding.total_amount - already_invoiced_untaxed, 2))
-                if extra_amt > 0:
-                    lines.append((0, 0, {
-                        'product_id': product.id,
-                        'name': _('Boarding Extra Care / Diet Charges – %s', boarding.pet_id.name),
-                        'quantity': 1.0,
-                        'price_unit': extra_amt,
-                        'tax_ids': [(6, 0, product.taxes_id.ids)],
-                        'pashumitra_category': 'boarding',
-                    }))
+            taxes = product.taxes_id.filtered(lambda t: t.company_id == boarding.company_id)
+            remaining_stay = max(0.0, round(stay_total_untaxed - already_invoiced_untaxed, 2))
+            stay_line_amt = min(remaining_stay, to_invoice_untaxed)
+            extra_line_amt = round(to_invoice_untaxed - stay_line_amt, 2)
+
+            lines = []
+            if stay_line_amt > 0.0:
+                lines.append((0, 0, {
+                    'product_id': product.id,
+                    'name': _('Boarding Final Balance – %s (%s, %s night(s))', boarding.pet_id.name, boarding.kennel_id.code, boarding.nights),
+                    'quantity': 1.0,
+                    'price_unit': stay_line_amt,
+                    'tax_ids': [(6, 0, taxes.ids)],
+                    'pashumitra_category': 'boarding',
+                }))
+            if extra_line_amt > 0.0:
+                lines.append((0, 0, {
+                    'product_id': product.id,
+                    'name': _('Boarding Extra Care / Diet Charges – %s', boarding.pet_id.name),
+                    'quantity': 1.0,
+                    'price_unit': extra_line_amt,
+                    'tax_ids': [(6, 0, taxes.ids)],
+                    'pashumitra_category': 'boarding',
+                }))
+
             created_inv = self.env['account.move'].create({
                 'move_type': 'out_invoice',
                 'partner_id': boarding.owner_id.id,

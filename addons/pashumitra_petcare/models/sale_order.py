@@ -52,6 +52,7 @@ class SaleOrder(models.Model):
         Membership = self.env['pashumitra.wellness.membership']
         for order in self:
             domain = [
+                ('company_id', '=', order.company_id.id),
                 ('owner_id', '=', order.partner_id.id),
                 ('state', '=', 'active'),
                 ('start_date', '<=', today),
@@ -83,6 +84,8 @@ class SaleOrder(models.Model):
                     'pashumitra_membership_id': membership.id,
                     'pashumitra_discount_applied': True,
                 })
+                if order.pashumitra_appointment_id and not order.pashumitra_appointment_id.membership_id:
+                    order.pashumitra_appointment_id.write({'membership_id': membership.id})
 
 
 class SaleOrderLine(models.Model):

@@ -133,3 +133,18 @@ class TestAppointmentScheduling(PashumitraTestCommon):
             first_msgs = len(ap.message_ids)
             self.env['pashumitra.appointment']._cron_send_appointment_reminders()
             self.assertEqual(len(ap.message_ids), first_msgs)
+
+    def test_reschedule_via_write_resets_reminder_sent(self):
+        ap = self.env['pashumitra.appointment'].create({
+            'pet_id': self.dog_calm.id,
+            'owner_id': self.owner_a.id,
+            'service_type': 'vet_consultation',
+            'start_datetime': self.ist_to_utc(5, 11, 0),
+            'veterinarian_id': self.vet_1.id,
+            'resource_id': self.room_1.id,
+        })
+        ap.write({'reminder_sent': True})
+        self.assertTrue(ap.reminder_sent)
+        # Reschedule with start_datetime only (omitting end_datetime)
+        ap.write({'start_datetime': self.ist_to_utc(5, 14, 0)})
+        self.assertFalse(ap.reminder_sent)

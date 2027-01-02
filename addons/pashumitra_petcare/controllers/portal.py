@@ -1,12 +1,23 @@
 # -*- coding: utf-8 -*-
 from datetime import timedelta
+import re
+from urllib.parse import urlencode
 from odoo import fields, http, _
-from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
 
 class PashumitraPortal(CustomerPortal):
+
+    def _safe_redirect(self, path, **params):
+        """Construct a safe local portal redirect URL with properly encoded query parameters."""
+        if not path.startswith('/my/'):
+            path = '/my'
+        clean = {k: str(v) for k, v in params.items() if v is not None and v != ''}
+        if clean:
+            return request.redirect(f'{path}?{urlencode(clean)}')
+        return request.redirect(path)
 
     def _get_owner_partner(self):
         """Always derive owner scope strictly from the authenticated user server-side."""
@@ -86,10 +97,11 @@ class PashumitraPortal(CustomerPortal):
         pdf_content, _content_type = request.env['ir.actions.report'].sudo()._render_qweb_pdf(
             'pashumitra_petcare.action_report_pet_health_card', [pet.id]
         )
+        safe_code = re.sub(r'[^A-Za-z0-9_-]', '_', pet.pet_code or 'pet')
         headers = [
             ('Content-Type', 'application/pdf'),
             ('Content-Length', len(pdf_content)),
-            ('Content-Disposition', f'inline; filename="HealthCard_{pet.pet_code}.pdf"'),
+            ('Content-Disposition', f'inline; filename="HealthCard_{safe_code}.pdf"'),
         ]
         return request.make_response(pdf_content, headers=headers)
 
@@ -119,7 +131,10 @@ class PashumitraPortal(CustomerPortal):
         selected_pet_id = None
         if pet_id and str(pet_id).isdigit():
             matched = pets.filtered(lambda p: p.id == int(pet_id))
-            selected_pet_id = matched.id if matched else None
+            # Reject unauthorized pet_id explicitly rather than silently accepting another owner's ID
+            if not matched:
+                return self._safe_redirect('/my/appointments/book', error=_('You do not have access to the selected pet.'))
+            selected_pet_id = matched.id
         elif pets:
             selected_pet_id = pets[0].id
 
@@ -177,9 +192,9 @@ class PashumitraPortal(CustomerPortal):
 
             # sudo only after server-side ownership & slot validation so portal user can assign staff/resource
             appt = request.env['pashumitra.appointment'].sudo().create(vals)
-            return request.redirect(f'/my/appointments?success=Booked+{appt.name}')
+            return self._safe_redirect('/my/appointments', success=_('Booked %s', appt.name))
         except (AccessError, UserError, ValidationError, ValueError) as exc:
-            return request.redirect(f'/my/appointments/book?error={exc}')
+            return self._safe_redirect('/my/appointments/book', error=str(exc))
 
     @http.route(['/my/appointments/<int:appt_id>/reschedule'], type='http', auth='user', methods=['GET'], website=True)
     def portal_reschedule_appointment_form(self, appt_id, target_date=None, **kw):
@@ -189,7 +204,7 @@ class PashumitraPortal(CustomerPortal):
             ('owner_id', 'child_of', [owner.id]),
         ], limit=1)
         if not appt or appt.state not in ('draft', 'confirmed'):
-            return request.redirect('/my/appointments?error=Appointment+cannot+be+rescheduled')
+            return self._safe_redirect('/my/appointments', error=_('Appointment cannot be rescheduled.'))
         selected_date = target_date or fields.Date.to_string(fields.Date.context_today(request.env.user) + timedelta(days=1))
         slots = request.env['pashumitra.appointment'].get_available_slots(
             selected_date, service_type=appt.service_type, pet_id=appt.pet_id.id
@@ -209,7 +224,7 @@ class PashumitraPortal(CustomerPortal):
             ('owner_id', 'child_of', [owner.id]),
         ], limit=1)
         if not appt or appt.state not in ('draft', 'confirmed'):
-            return request.redirect('/my/appointments?error=Appointment+not+found+or+cannot+be+rescheduled')
+            return self._safe_redirect('/my/appointments', error=_('Appointment not found or cannot be rescheduled.'))
         try:
             start_dt = fields.Datetime.to_datetime(start_utc)
             slots = request.env['pashumitra.appointment'].get_available_slots(
@@ -223,10 +238,11 @@ class PashumitraPortal(CustomerPortal):
                 vals['groomer_id'] = chosen['staff_id']
             else:
                 vals['veterinarian_id'] = chosen['staff_id']
+            # sudo justified strictly after verifying appt.owner_id belongs to logged-in commercial partner
             appt.sudo().write(vals)
-            return request.redirect(f'/my/appointments?success=Rescheduled+{appt.name}')
+            return self._safe_redirect('/my/appointments', success=_('Rescheduled %s', appt.name))
         except (UserError, ValidationError, ValueError) as exc:
-            return request.redirect(f'/my/appointments?error={exc}')
+            return self._safe_redirect('/my/appointments', error=str(exc))
 
     # ------------------------------------------------------------------
     # Boarding Stays

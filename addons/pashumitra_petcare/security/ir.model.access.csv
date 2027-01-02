@@ -44,7 +44,7 @@ access_appointment_groomer,pashumitra.appointment groomer,model_pashumitra_appoi
 access_appointment_front_desk,pashumitra.appointment front_desk,model_pashumitra_appointment,group_pashumitra_front_desk,1,1,1,0
 access_appointment_vet,pashumitra.appointment vet,model_pashumitra_appointment,group_pashumitra_vet,1,1,1,0
 access_appointment_manager,pashumitra.appointment manager,model_pashumitra_appointment,group_pashumitra_manager,1,1,1,1
-access_appointment_portal,pashumitra.appointment portal,model_pashumitra_appointment,base.group_portal,1,1,1,0
+access_appointment_portal,pashumitra.appointment portal,model_pashumitra_appointment,base.group_portal,1,0,0,0
 
 access_consultation_vet,pashumitra.consultation vet,model_pashumitra_consultation,group_pashumitra_vet,1,1,1,0
 access_consultation_manager,pashumitra.consultation manager,model_pashumitra_consultation,group_pashumitra_manager,1,1,1,0

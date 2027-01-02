@@ -130,6 +130,22 @@ class PashumitraWellnessMembership(models.Model):
                 vals['expiry_date'] = start + timedelta(days=pkg.validity_days)
         return super().create(vals_list)
 
+    def write(self, vals):
+        # Prevent mutating package/pet/owner on memberships that already have logged benefit usage
+        protected_fields = {'package_id', 'pet_id', 'owner_id'}
+        if protected_fields.intersection(vals):
+            for rec in self:
+                if rec.usage_ids:
+                    if not (
+                        self.env.su
+                        or self.env.user.has_group('pashumitra_petcare.group_pashumitra_admin')
+                    ):
+                        raise UserError(_(
+                            'Cannot change Package, Pet, or Owner on membership "%s" once benefits have been redeemed.',
+                            rec.name,
+                        ))
+        return super().write(vals)
+
     def is_valid_on(self, target_date=None):
         self.ensure_one()
         d = target_date or fields.Date.context_today(self)
@@ -148,18 +164,8 @@ class PashumitraWellnessMembership(models.Model):
             rec.state = 'cancelled'
 
     def action_consume_benefit(self, benefit, quantity=1, reference=''):
+        """Redeem a package benefit; all validation and locking runs in BenefitUsage.create()."""
         self.ensure_one()
-        if not self.is_valid_on():
-            raise UserError(_('Membership "%s" is not active or has expired.', self.name))
-        if benefit.package_id != self.package_id:
-            raise ValidationError(_('Selected benefit does not belong to package "%s".', self.package_id.name))
-        if not benefit.is_unlimited:
-            used = sum(self.usage_ids.filtered(lambda u: u.benefit_id == benefit).mapped('quantity_used'))
-            if used + quantity > benefit.quantity_included:
-                raise UserError(_(
-                    'Benefit "%s" limit exceeded (%s/%s used).',
-                    benefit.name, used, benefit.quantity_included,
-                ))
         return self.env['pashumitra.wellness.benefit.usage'].create({
             'membership_id': self.id,
             'benefit_id': benefit.id,
@@ -202,13 +208,17 @@ class PashumitraWellnessMembership(models.Model):
 
     @api.model
     def _cron_expire_memberships(self):
-        today = fields.Date.context_today(self)
-        expired = self.search([
+        """Expire all active memberships past expiry date (IST clinic timezone, batched & idempotent)."""
+        today = fields.Date.context_today(self.with_context(tz='Asia/Kolkata'))
+        domain = [
             ('state', '=', 'active'),
             ('expiry_date', '<', today),
-        ])
-        if expired:
-            expired.write({'state': 'expired'})
+        ]
+        while True:
+            batch = self.search(domain, limit=500)
+            if not batch:
+                break
+            batch.write({'state': 'expired'})
 
 
 class PashumitraWellnessBenefitUsage(models.Model):
@@ -221,12 +231,14 @@ class PashumitraWellnessBenefitUsage(models.Model):
         string='Membership',
         required=True,
         ondelete='cascade',
+        index=True,
     )
     benefit_id = fields.Many2one(
         'pashumitra.package.benefit',
         string='Benefit',
         required=True,
         domain="[('package_id', '=', parent.package_id)]",
+        index=True,
     )
     usage_date = fields.Date(
         string='Usage Date',
@@ -246,3 +258,134 @@ class PashumitraWellnessBenefitUsage(models.Model):
         'CHECK(quantity_used > 0)',
         'Quantity used must be greater than zero.',
     )
+
+    def _acquire_membership_locks(self, membership_ids):
+        """Transaction-scoped PostgreSQL advisory locks prevent concurrent over-redemption."""
+        for mid in sorted({m for m in membership_ids if m}):
+            self.env.cr.execute('SELECT pg_advisory_xact_lock(%s)', (500000 + mid,))
+
+    def _validate_usage_integrity(self):
+        """Model-level enforcement covering action calls, direct ORM create, and direct ORM write."""
+        self._acquire_membership_locks(self.mapped('membership_id').ids)
+        for rec in self:
+            if rec.quantity_used <= 0:
+                raise ValidationError(_('Quantity used must be greater than zero.'))
+            membership = rec.membership_id
+            benefit = rec.benefit_id
+            if not membership or not benefit:
+                raise ValidationError(_('Both Membership and Benefit are required.'))
+            if membership.state != 'active':
+                raise ValidationError(_(
+                    'Cannot redeem benefits on membership "%s" because its status is "%s".',
+                    membership.name, membership.state,
+                ))
+            use_date = rec.usage_date or fields.Date.context_today(rec)
+            if not (membership.start_date <= use_date <= membership.expiry_date):
+                raise ValidationError(_(
+                    'Usage date %s is outside membership "%s" validity (%s to %s).',
+                    use_date, membership.name, membership.start_date, membership.expiry_date,
+                ))
+            if benefit.package_id != membership.package_id:
+                raise ValidationError(_(
+                    'Benefit "%s" does not belong to membership package "%s".',
+                    benefit.name, membership.package_id.name,
+                ))
+            if not benefit.is_unlimited:
+                total_used = sum(
+                    self.sudo().search([
+                        ('membership_id', '=', membership.id),
+                        ('benefit_id', '=', benefit.id),
+                    ]).mapped('quantity_used')
+                )
+                if total_used > benefit.quantity_included:
+                    raise ValidationError(_(
+                        'Benefit "%s" limit exceeded (%s/%s used) on membership "%s".',
+                        benefit.name, total_used, benefit.quantity_included, membership.name,
+                    ))
+
+    @api.constrains('membership_id', 'benefit_id', 'quantity_used', 'usage_date')
+    def _check_usage_constraints(self):
+        self._validate_usage_integrity()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        mids = [v['membership_id'] for v in vals_list if v.get('membership_id')]
+        self._acquire_membership_locks(mids)
+        for vals in vals_list:
+            if 'quantity_used' in vals and (vals['quantity_used'] is None or vals['quantity_used'] <= 0):
+                raise ValidationError(_('Quantity used must be greater than zero.'))
+        records = super().create(vals_list)
+        records._validate_usage_integrity()
+        for rec in records:
+            rec.membership_id.sudo().message_post(
+                body=_(
+                    'Benefit redeemed: %s × %s (%s) by %s.',
+                    rec.quantity_used, rec.benefit_id.name,
+                    rec.reference or _('Clinic Redemption'), self.env.user.name,
+                ),
+                subtype_xmlid='mail.mt_note',
+            )
+        return records
+
+    def write(self, vals):
+        if 'membership_id' in vals or 'benefit_id' in vals:
+            if not (
+                self.env.su
+                or self.env.user.has_group('pashumitra_petcare.group_pashumitra_manager')
+            ):
+                raise UserError(_('Only Clinic Managers or Administrators may reassign membership or benefit references on a usage log.'))
+            # Even for managers, block cross-membership/package reassignment if it breaks the existing record
+            for rec in self:
+                new_mid = vals.get('membership_id', rec.membership_id.id)
+                new_bid = vals.get('benefit_id', rec.benefit_id.id)
+                if new_mid != rec.membership_id.id or new_bid != rec.benefit_id.id:
+                    new_m = self.env['pashumitra.wellness.membership'].browse(new_mid)
+                    new_b = self.env['pashumitra.package.benefit'].browse(new_bid)
+                    if new_b.package_id != new_m.package_id:
+                        raise ValidationError(_('Cannot reassign usage record to a benefit from a different package.'))
+                    if not (
+                        self.env.su
+                        or self.env.user.has_group('pashumitra_petcare.group_pashumitra_admin')
+                    ):
+                        raise UserError(_('Reassigning membership or benefit on an existing usage record requires Clinic Administrator rights.'))
+        if 'quantity_used' in vals and (vals['quantity_used'] is None or vals['quantity_used'] <= 0):
+            raise ValidationError(_('Quantity used must be greater than zero.'))
+
+        lock_ids = set(self.mapped('membership_id').ids)
+        if vals.get('membership_id'):
+            lock_ids.add(vals['membership_id'])
+        self._acquire_membership_locks(lock_ids)
+
+        old_snapshot = {
+            rec.id: (rec.membership_id.id, rec.benefit_id.name, rec.quantity_used)
+            for rec in self
+        }
+        res = super().write(vals)
+        self._validate_usage_integrity()
+        for rec in self:
+            old_mid, old_bname, old_qty = old_snapshot.get(rec.id, (None, '', 0))
+            if old_qty != rec.quantity_used or old_mid != rec.membership_id.id or old_bname != rec.benefit_id.name:
+                rec.membership_id.sudo().message_post(
+                    body=_(
+                        'Benefit usage updated by %s: %s × %s (previously %s × %s).',
+                        self.env.user.name, rec.quantity_used, rec.benefit_id.name, old_qty, old_bname,
+                    ),
+                    subtype_xmlid='mail.mt_note',
+                )
+        return res
+
+    def unlink(self):
+        if not (
+            self.env.su
+            or self.env.user.has_group('pashumitra_petcare.group_pashumitra_manager')
+        ):
+            raise UserError(_('Only Clinic Managers or Administrators may delete benefit usage records.'))
+        for rec in self:
+            rec.membership_id.sudo().message_post(
+                body=_(
+                    'Benefit usage deleted by %s: %s × %s (%s).',
+                    self.env.user.name, rec.quantity_used, rec.benefit_id.name, rec.reference or '-',
+                ),
+                subtype_xmlid='mail.mt_note',
+            )
+        return super().unlink()

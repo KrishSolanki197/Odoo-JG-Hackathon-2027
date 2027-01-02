@@ -30,8 +30,8 @@
             <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
             <field name="domain_force">[('owner_id', 'child_of', [user.commercial_partner_id.id])]</field>
             <field name="perm_read" eval="True"/>
-            <field name="perm_write" eval="True"/>
-            <field name="perm_create" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
             <field name="perm_unlink" eval="False"/>
         </record>
 
@@ -125,12 +125,12 @@
             <field name="perm_unlink" eval="False"/>
         </record>
 
-        <!-- Caretaker sees assigned or active boarding care tasks -->
+        <!-- Caretaker can access and update only tasks assigned directly to them -->
         <record id="rule_boarding_task_caretaker" model="ir.rule">
-            <field name="name">Caretaker: Boarding Care Tasks</field>
+            <field name="name">Caretaker: Own Assigned Boarding Care Tasks</field>
             <field name="model_id" ref="model_pashumitra_boarding_care_task"/>
             <field name="groups" eval="[(4, ref('group_pashumitra_caretaker'))]"/>
-            <field name="domain_force">['|', ('caretaker_id.user_id', '=', user.id), ('caretaker_id', '=', False)]</field>
+            <field name="domain_force">[('caretaker_id.user_id', '=', user.id)]</field>
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="False"/>
