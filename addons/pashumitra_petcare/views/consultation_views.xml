@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_consultation_list" model="ir.ui.view">
+        <field name="name">pashumitra.consultation.list</field>
+        <field name="model">pashumitra.consultation</field>
+        <field name="arch" type="xml">
+            <list string="Veterinary Consultations">
+                <field name="name"/>
+                <field name="visit_date"/>
+                <field name="pet_id"/>
+                <field name="owner_id" optional="show"/>
+                <field name="veterinarian_id"/>
+                <field name="weight_kg"/>
+                <field name="follow_up_date" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_consultation_form" model="ir.ui.view">
+        <field name="name">pashumitra.consultation.form</field>
+        <field name="model">pashumitra.consultation</field>
+        <field name="arch" type="xml">
+            <form string="Veterinary Consultation">
+                <header>
+                    <button name="action_create_prescription" string="Add Prescription" type="object" class="btn-secondary" groups="pashumitra_petcare.group_pashumitra_vet"/>
+                    <button name="action_finalize" string="Finalize Consultation" type="object" class="btn-primary" invisible="state != 'draft'" groups="pashumitra_petcare.group_pashumitra_vet"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Visit Details">
+                            <field name="pet_id" readonly="state == 'done'"/>
+                            <field name="owner_id"/>
+                            <field name="appointment_id" readonly="state == 'done'"/>
+                            <field name="veterinarian_id" readonly="state == 'done'"/>
+                        </group>
+                        <group string="Vitals &amp; Follow-up">
+                            <field name="visit_date" readonly="state == 'done'"/>
+                            <field name="weight_kg" readonly="state == 'done'"/>
+                            <field name="temperature_c" readonly="state == 'done'"/>
+                            <field name="follow_up_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Clinical Assessment" name="clinical">
+                            <group>
+                                <field name="symptoms" readonly="state == 'done'"/>
+                                <field name="examination_notes" readonly="state == 'done'"/>
+                                <field name="diagnosis" readonly="state == 'done'" placeholder="Diagnosis entered solely by authorized veterinarian"/>
+                                <field name="treatment_notes" readonly="state == 'done'"/>
+                            </group>
+                        </page>
+                        <page string="Internal Clinical Notes" name="internal_notes" groups="pashumitra_petcare.group_pashumitra_vet">
+                            <field name="internal_clinical_notes" placeholder="Confidential veterinary notes (excluded from pet-parent health card)"/>
+                        </page>
+                        <page string="Prescriptions" name="prescriptions">
+                            <field name="prescription_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="prescription_date"/>
+                                    <field name="veterinarian_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_consultation_search" model="ir.ui.view">
+        <field name="name">pashumitra.consultation.search</field>
+        <field name="model">pashumitra.consultation</field>
+        <field name="arch" type="xml">
+            <search string="Search Consultations">
+                <field name="name"/>
+                <field name="pet_id"/>
+                <field name="owner_id"/>
+                <field name="veterinarian_id"/>
+                <filter name="filter_draft" string="In Progress" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_done" string="Finalized" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="group_vet" string="Veterinarian" context="{'group_by': 'veterinarian_id'}"/>
+                    <filter name="group_pet" string="Pet" context="{'group_by': 'pet_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_consultation" model="ir.actions.act_window">
+        <field name="name">Consultations</field>
+        <field name="res_model">pashumitra.consultation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_consultation_search"/>
+    </record>
+</odoo>

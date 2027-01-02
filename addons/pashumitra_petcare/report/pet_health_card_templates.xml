@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_pet_health_card">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="pet">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-4 align-items-center border-bottom pb-3">
+                            <div class="col-8">
+                                <h2 class="mb-1" style="color:#0f766e;">PashuMitra Digital Pet Health Card</h2>
+                                <p class="text-muted mb-0">Ahmedabad, Gujarat, India | Clinic Hours: 9:00 AM – 8:00 PM IST</p>
+                            </div>
+                            <div class="col-4 text-end">
+                                <span class="badge text-bg-primary fs-6"><t t-out="pet.pet_code"/></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h5 style="color:#0f766e;">Pet Profile</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr><th style="width:40%;">Name</th><td><strong><t t-out="pet.name"/></strong></td></tr>
+                                    <tr><th>Species / Breed</th><td><t t-out="dict(pet._fields['species'].selection).get(pet.species)"/> / <t t-out="pet.breed or '-'"/></td></tr>
+                                    <tr><th>Gender / Neutered</th><td><t t-out="dict(pet._fields['gender'].selection).get(pet.gender)"/> (<t t-out="'Neutered' if pet.is_neutered else 'Intact'"/>)</td></tr>
+                                    <tr><th>Date of Birth / Age</th><td><t t-out="pet.date_of_birth or '-'"/> (<t t-out="pet.age_display"/>)</td></tr>
+                                    <tr><th>Current Weight</th><td><t t-out="'%.2f kg' % pet.current_weight"/></td></tr>
+                                    <tr><th>Temperament</th><td><t t-out="dict(pet._fields['temperament'].selection).get(pet.temperament)"/></td></tr>
+                                    <tr><th>Microchip</th><td><t t-out="pet.microchip_number or '-'"/></td></tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <h5 style="color:#0f766e;">Pet Parent Details</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr><th style="width:40%;">Owner</th><td><t t-out="pet.owner_id.name"/></td></tr>
+                                    <tr><th>Phone</th><td><t t-out="pet.owner_id.phone or '-'"/></td></tr>
+                                    <tr><th>Email</th><td><t t-out="pet.owner_id.email or '-'"/></td></tr>
+                                    <tr><th>Allergies</th><td class="text-danger"><t t-out="pet.allergies or 'None recorded'"/></td></tr>
+                                    <tr><th>Known Conditions</th><td><t t-out="pet.chronic_conditions or 'None recorded'"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <h5 style="color:#0f766e;" class="mt-4 border-bottom pb-1">Vaccination Record &amp; Upcoming Due Dates</h5>
+                        <table class="table table-sm table-bordered">
+                            <thead style="background:#f0fdfa;">
+                                <tr>
+                                    <th>Ref</th>
+                                    <th>Vaccine</th>
+                                    <th>Date Given</th>
+                                    <th>Next Due Date</th>
+                                    <th>Batch / Lot</th>
+                                    <th>Veterinarian</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-if="not pet.vaccination_ids">
+                                    <tr><td colspan="7" class="text-center text-muted">No vaccination records yet.</td></tr>
+                                </t>
+                                <tr t-foreach="pet.vaccination_ids" t-as="vax">
+                                    <td><t t-out="vax.name"/></td>
+                                    <td><t t-out="vax.vaccine_product_id.display_name"/></td>
+                                    <td><t t-out="vax.administered_date or '-'"/></td>
+                                    <td><strong><t t-out="vax.next_due_date or '-'"/></strong></td>
+                                    <td><t t-out="vax.lot_id.name or '-'"/></td>
+                                    <td><t t-out="vax.veterinarian_id.name or '-'"/></td>
+                                    <td><t t-out="dict(vax._fields['state'].selection).get(vax.state)"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h5 style="color:#0f766e;" class="mt-4 border-bottom pb-1">Finalized Veterinary Visits</h5>
+                        <!-- Strictly excludes internal_clinical_notes and draft consultations -->
+                        <t t-set="final_visits" t-value="pet.consultation_ids.filtered(lambda c: c.state == 'done')"/>
+                        <table class="table table-sm table-bordered">
+                            <thead style="background:#f0fdfa;">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Veterinarian</th>
+                                    <th>Weight (kg)</th>
+                                    <th>Diagnosis</th>
+                                    <th>Care Advice</th>
+                                    <th>Follow-up</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-if="not final_visits">
+                                    <tr><td colspan="6" class="text-center text-muted">No finalized consultations recorded yet.</td></tr>
+                                </t>
+                                <tr t-foreach="final_visits" t-as="visit">
+                                    <td><t t-out="visit.visit_date.strftime('%Y-%m-%d') if visit.visit_date else '-'"/></td>
+                                    <td><t t-out="visit.veterinarian_id.name"/></td>
+                                    <td><t t-out="'%.2f' % visit.weight_kg if visit.weight_kg else '-'"/></td>
+                                    <td><t t-out="visit.diagnosis or '-'"/></td>
+                                    <td><t t-out="visit.treatment_notes or '-'"/></td>
+                                    <td><t t-out="visit.follow_up_date or '-'"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p class="small text-muted mt-4">
+                            Generated electronically by PashuMitra Pet Care Clinic Management System. All clinical entries are issued solely by licensed veterinary staff.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Clinic Staff (3 Vets, 4 Groomers incl. 2 Senior, 2 Caretakers) -->
+        <record id="demo_vet_1" model="pashumitra.staff">
+            <field name="name">Dr. Aarav Mehta</field>
+            <field name="role">veterinarian</field>
+            <field name="license_number">GSVC-2019-1042</field>
+            <field name="specialization">Small Animal Medicine</field>
+            <field name="phone">+91 98250 11001</field>
+            <field name="email">aarav.mehta@pashumitra.demo</field>
+        </record>
+        <record id="demo_vet_2" model="pashumitra.staff">
+            <field name="name">Dr. Neha Patel</field>
+            <field name="role">veterinarian</field>
+            <field name="license_number">GSVC-2020-2189</field>
+            <field name="specialization">Surgery &amp; Preventive Care</field>
+            <field name="phone">+91 98250 11002</field>
+            <field name="email">neha.patel@pashumitra.demo</field>
+        </record>
+        <record id="demo_vet_3" model="pashumitra.staff">
+            <field name="name">Dr. Rohan Desai</field>
+            <field name="role">veterinarian</field>
+            <field name="license_number">GSVC-2021-3310</field>
+            <field name="specialization">Vaccination &amp; Feline Care</field>
+            <field name="phone">+91 98250 11003</field>
+            <field name="email">rohan.desai@pashumitra.demo</field>
+        </record>
+
+        <record id="demo_groomer_1" model="pashumitra.staff">
+            <field name="name">Priya Shah</field>
+            <field name="role">groomer</field>
+            <field name="is_senior_groomer" eval="True"/>
+            <field name="specialization">Reactive &amp; Senior Dogs</field>
+            <field name="phone">+91 98250 12001</field>
+        </record>
+        <record id="demo_groomer_2" model="pashumitra.staff">
+            <field name="name">Karan Joshi</field>
+            <field name="role">groomer</field>
+            <field name="is_senior_groomer" eval="True"/>
+            <field name="specialization">Breed Styling &amp; Anxious Pets</field>
+            <field name="phone">+91 98250 12002</field>
+        </record>
+        <record id="demo_groomer_3" model="pashumitra.staff">
+            <field name="name">Anjali Verma</field>
+            <field name="role">groomer</field>
+            <field name="is_senior_groomer" eval="False"/>
+            <field name="phone">+91 98250 12003</field>
+        </record>
+        <record id="demo_groomer_4" model="pashumitra.staff">
+            <field name="name">Siddharth Nair</field>
+            <field name="role">groomer</field>
+            <field name="is_senior_groomer" eval="False"/>
+            <field name="phone">+91 98250 12004</field>
+        </record>
+
+        <record id="demo_caretaker_1" model="pashumitra.staff">
+            <field name="name">Ramesh Parmar</field>
+            <field name="role">caretaker</field>
+            <field name="phone">+91 98250 13001</field>
+        </record>
+        <record id="demo_caretaker_2" model="pashumitra.staff">
+            <field name="name">Meena Solanki</field>
+            <field name="role">caretaker</field>
+            <field name="phone">+91 98250 13002</field>
+        </record>
+
+        <!-- Demo Pharmacy & Vaccine Items (storable with batch tracking & expiry) -->
+        <record id="demo_vaccine_dhpp" model="product.product">
+            <field name="name">DHPP Core Vaccine (Dose)</field>
+            <field name="default_code">MED-VAX-DHPP</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="use_expiration_date" eval="True"/>
+            <field name="categ_id" ref="categ_pashumitra_pharmacy"/>
+            <field name="list_price">650.0</field>
+            <field name="pashumitra_category">pharmacy</field>
+            <field name="is_pharmacy_item" eval="True"/>
+            <field name="wellness_discount_eligible" eval="True"/>
+            <field name="low_stock_threshold">10</field>
+        </record>
+        <record id="demo_vaccine_rabies" model="product.product">
+            <field name="name">Anti-Rabies Vaccine (Dose)</field>
+            <field name="default_code">MED-VAX-RAB</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="use_expiration_date" eval="True"/>
+            <field name="categ_id" ref="categ_pashumitra_pharmacy"/>
+            <field name="list_price">450.0</field>
+            <field name="pashumitra_category">pharmacy</field>
+            <field name="is_pharmacy_item" eval="True"/>
+            <field name="wellness_discount_eligible" eval="True"/>
+            <field name="low_stock_threshold">10</field>
+        </record>
+        <record id="demo_pet_food_dog" model="product.product">
+            <field name="name">Royal Canine Adult Dog Food (3kg)</field>
+            <field name="default_code">FD-DOG-3KG</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="categ_id" ref="categ_pashumitra_petfood"/>
+            <field name="list_price">1650.0</field>
+            <field name="pashumitra_category">pharmacy</field>
+            <field name="is_pharmacy_item" eval="True"/>
+            <field name="wellness_discount_eligible" eval="True"/>
+            <field name="low_stock_threshold">5</field>
+        </record>
+
+        <!-- Demo Pet Parents -->
+        <record id="demo_owner_1" model="res.partner">
+            <field name="name">Kavita Trivedi</field>
+            <field name="phone">+91 98791 00011</field>
+            <field name="email">kavita.trivedi@example.com</field>
+            <field name="city">Ahmedabad</field>
+            <field name="is_pet_parent" eval="True"/>
+            <field name="preferred_contact_channel">whatsapp</field>
+        </record>
+        <record id="demo_owner_2" model="res.partner">
+            <field name="name">Harshvardhan Jadeja</field>
+            <field name="phone">+91 98791 00022</field>
+            <field name="email">harsh.jadeja@example.com</field>
+            <field name="city">Ahmedabad</field>
+            <field name="is_pet_parent" eval="True"/>
+            <field name="preferred_contact_channel">phone</field>
+        </record>
+
+        <!-- Demo Pets (multi-pet owner + anxious dog + cat) -->
+        <record id="demo_pet_bruno" model="pashumitra.pet">
+            <field name="name">Bruno</field>
+            <field name="owner_id" ref="demo_owner_1"/>
+            <field name="species">dog</field>
+            <field name="breed">Golden Retriever</field>
+            <field name="gender">male</field>
+            <field name="current_weight">28.5</field>
+            <field name="temperament">calm</field>
+            <field name="dietary_preferences">Grain-free kibble, 2 meals daily</field>
+        </record>
+        <record id="demo_pet_milo" model="pashumitra.pet">
+            <field name="name">Milo</field>
+            <field name="owner_id" ref="demo_owner_1"/>
+            <field name="species">cat</field>
+            <field name="breed">Persian</field>
+            <field name="gender">male</field>
+            <field name="current_weight">4.2</field>
+            <field name="temperament">normal</field>
+        </record>
+        <record id="demo_pet_rocky" model="pashumitra.pet">
+            <field name="name">Rocky</field>
+            <field name="owner_id" ref="demo_owner_2"/>
+            <field name="species">dog</field>
+            <field name="breed">German Shepherd</field>
+            <field name="gender">male</field>
+            <field name="current_weight">33.0</field>
+            <field name="temperament">reactive</field>
+            <field name="allergies">Sensitive to harsh shampoos</field>
+        </record>
+
+        <!-- Demo Enquiry -->
+        <record id="demo_enquiry_1" model="pashumitra.enquiry">
+            <field name="owner_id" ref="demo_owner_2"/>
+            <field name="pet_id" ref="demo_pet_rocky"/>
+            <field name="source">whatsapp</field>
+            <field name="service_type">grooming</field>
+            <field name="notes">Owner requested senior groomer for reactive GSD.</field>
+            <field name="stage">qualified</field>
+        </record>
+    </data>
+</odoo>

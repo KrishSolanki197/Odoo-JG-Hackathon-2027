@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_pashumitra" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.pashumitra</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="action_apply_wellness_discount" string="Apply Wellness 10% Discount" type="object" class="btn-secondary" invisible="state not in ('draft', 'sent') or pashumitra_discount_applied"/>
+            </header>
+            <field name="payment_term_id" position="after">
+                <field name="pashumitra_pet_id"/>
+                <field name="pashumitra_appointment_id" invisible="not pashumitra_appointment_id"/>
+                <field name="pashumitra_boarding_id" invisible="not pashumitra_boarding_id"/>
+                <field name="pashumitra_membership_id" invisible="not pashumitra_membership_id"/>
+                <field name="pashumitra_discount_applied" invisible="1"/>
+            </field>
+            <xpath expr="//field[@name='order_line']/list/field[@name='name']" position="after">
+                <field name="pashumitra_category" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

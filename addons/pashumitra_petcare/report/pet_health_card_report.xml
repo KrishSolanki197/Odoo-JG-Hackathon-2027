@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_pet_health_card" model="ir.actions.report">
+        <field name="name">Digital Pet Health Card</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pashumitra_petcare.report_pet_health_card</field>
+        <field name="report_file">pashumitra_petcare.report_pet_health_card</field>
+        <field name="print_report_name">'HealthCard - %s (%s)' % (object.name, object.pet_code)</field>
+        <field name="binding_model_id" ref="model_pashumitra_pet"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

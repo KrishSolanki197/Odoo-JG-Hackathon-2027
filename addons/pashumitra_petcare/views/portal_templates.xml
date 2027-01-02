@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Portal Home Cards -->
+    <template id="portal_my_home_pashumitra" name="PashuMitra Portal Entries" inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">My Pets &amp; Health Cards</t>
+                <t t-set="text">View your pets, vaccinations, and printable health cards</t>
+                <t t-set="url" t-value="'/my/pets'"/>
+                <t t-set="placeholder_count" t-value="'pet_count'"/>
+                <t t-set="show_count" t-value="True"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">My Appointments</t>
+                <t t-set="text">View, book, or reschedule vet &amp; grooming visits</t>
+                <t t-set="url" t-value="'/my/appointments'"/>
+                <t t-set="placeholder_count" t-value="'pashumitra_appt_count'"/>
+                <t t-set="show_count" t-value="True"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Pet Boarding</t>
+                <t t-set="text">Track kennel stays and daily care updates</t>
+                <t t-set="url" t-value="'/my/boarding'"/>
+                <t t-set="placeholder_count" t-value="'pashumitra_boarding_count'"/>
+                <t t-set="show_count" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- My Pets -->
+    <template id="portal_my_pets" name="My Pets">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="mb-0">My Pets</h3>
+                    <a href="/my/appointments/book" class="btn btn-primary btn-sm">Book Appointment</a>
+                </div>
+                <t t-if="not pets">
+                    <div class="alert alert-info">No pets are registered under your account yet. Please contact the clinic front desk.</div>
+                </t>
+                <div class="row g-3" t-if="pets">
+                    <div class="col-md-4" t-foreach="pets" t-as="pet">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0"><t t-out="pet.name"/></h5>
+                                    <span class="badge text-bg-light"><t t-out="pet.pet_code"/></span>
+                                </div>
+                                <p class="text-muted small mb-2">
+                                    <t t-out="dict(pet._fields['species'].selection).get(pet.species)"/> · <t t-out="pet.breed or '-'"/>
+                                </p>
+                                <p class="small mb-2">Weight: <strong><t t-out="'%.2f kg' % pet.current_weight"/></strong></p>
+                                <div class="d-flex gap-2">
+                                    <a t-attf-href="/my/pets/#{pet.id}" class="btn btn-outline-primary btn-sm">View Profile</a>
+                                    <a t-attf-href="/my/pets/#{pet.id}/health-card" class="btn btn-outline-secondary btn-sm">Health Card PDF</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Pet Detail & Health Card -->
+    <template id="portal_pet_detail" name="Pet Digital Health Card">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h3 class="mb-0"><t t-out="pet.name"/> <small class="text-muted">(<t t-out="pet.pet_code"/>)</small></h3>
+                        <p class="text-muted mb-0">
+                            <t t-out="dict(pet._fields['species'].selection).get(pet.species)"/> · <t t-out="pet.breed or '-'"/> · Age: <t t-out="pet.age_display"/>
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a t-attf-href="/my/pets/#{pet.id}/health-card" class="btn btn-primary btn-sm">Download Health Card PDF</a>
+                        <a t-attf-href="/my/appointments/book?pet_id=#{pet.id}" class="btn btn-outline-primary btn-sm">Book Visit</a>
+                    </div>
+                </div>
+
+                <h5 class="mt-4">Vaccinations</h5>
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr><th>Vaccine</th><th>Date Given</th><th>Next Due</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-if="not vaccinations"><td colspan="4" class="text-muted text-center">No vaccination records yet.</td></tr>
+                        <tr t-foreach="vaccinations" t-as="vax">
+                            <td><t t-out="vax.vaccine_product_id.display_name"/></td>
+                            <td><t t-out="vax.administered_date or '-'"/></td>
+                            <td><strong><t t-out="vax.next_due_date or '-'"/></strong></td>
+                            <td><t t-out="dict(vax._fields['state'].selection).get(vax.state)"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h5 class="mt-4">Finalized Veterinary Visits</h5>
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr><th>Date</th><th>Veterinarian</th><th>Weight (kg)</th><th>Diagnosis</th><th>Follow-up</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-if="not consultations"><td colspan="5" class="text-muted text-center">No finalized visits yet.</td></tr>
+                        <tr t-foreach="consultations" t-as="c">
+                            <td><t t-out="c.visit_date.strftime('%Y-%m-%d') if c.visit_date else '-'"/></td>
+                            <td><t t-out="c.veterinarian_id.name"/></td>
+                            <td><t t-out="'%.2f' % c.weight_kg if c.weight_kg else '-'"/></td>
+                            <td><t t-out="c.diagnosis or '-'"/></td>
+                            <td><t t-out="c.follow_up_date or '-'"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- My Appointments -->
+    <template id="portal_my_appointments" name="My Appointments">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="mb-0">My Appointments</h3>
+                    <a href="/my/appointments/book" class="btn btn-primary btn-sm">Book New Appointment</a>
+                </div>
+                <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+                <div t-if="success" class="alert alert-success"><t t-out="success"/></div>
+                <table class="table table-hover">
+                    <thead>
+                        <tr><th>Reference</th><th>Pet</th><th>Service</th><th>Start (UTC)</th><th>Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-if="not appointments"><td colspan="6" class="text-muted text-center">No appointments yet.</td></tr>
+                        <tr t-foreach="appointments" t-as="ap">
+                            <td><t t-out="ap.name"/></td>
+                            <td><t t-out="ap.pet_id.name"/></td>
+                            <td><t t-out="dict(ap._fields['service_type'].selection).get(ap.service_type)"/></td>
+                            <td><t t-out="ap.start_datetime"/></td>
+                            <td><span class="badge text-bg-secondary"><t t-out="dict(ap._fields['state'].selection).get(ap.state)"/></span></td>
+                            <td>
+                                <a t-if="ap.state in ('draft', 'confirmed')" t-attf-href="/my/appointments/#{ap.id}/reschedule" class="btn btn-outline-primary btn-sm">Reschedule</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- Book Appointment -->
+    <template id="portal_book_appointment" name="Book Clinic Appointment">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <h3 class="mb-3">Book Appointment (9:00 AM – 8:00 PM IST)</h3>
+                <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+                <form method="get" action="/my/appointments/book" class="row g-2 align-items-end mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Pet</label>
+                        <select name="pet_id" class="form-select">
+                            <t t-foreach="pets" t-as="p">
+                                <option t-att-value="p.id" t-att-selected="p.id == selected_pet_id"><t t-out="p.name"/> (<t t-out="p.species"/>)</option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Service</label>
+                        <select name="service_type" class="form-select">
+                            <option value="vet_consultation" t-att-selected="service_type == 'vet_consultation'">Veterinary Consultation (20 min)</option>
+                            <option value="vaccination" t-att-selected="service_type == 'vaccination'">Vaccination (20 min)</option>
+                            <option value="grooming" t-att-selected="service_type == 'grooming'">Full Grooming (60 min)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="target_date" class="form-control" t-att-value="selected_date"/>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-secondary w-100">Find Slots</button>
+                    </div>
+                </form>
+
+                <t t-if="not slots">
+                    <div class="alert alert-warning">No available slots for this date/service. Please try another date.</div>
+                </t>
+                <form t-if="slots" method="post" action="/my/appointments/book/submit">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="pet_id" t-att-value="selected_pet_id"/>
+                    <input type="hidden" name="service_type" t-att-value="service_type"/>
+                    <div class="mb-3">
+                        <label class="form-label">Select an Available Slot</label>
+                        <select name="start_utc" class="form-select" required="required">
+                            <t t-foreach="slots" t-as="s">
+                                <option t-att-value="s['start_utc']">
+                                    <t t-out="s['label']"/> — <t t-out="s['staff_name']"/> (<t t-out="s['resource_name']"/>)
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes (Optional)</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="Reason for visit or grooming preferences..."/>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Reschedule Appointment -->
+    <template id="portal_reschedule_appointment" name="Reschedule Appointment">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <h3 class="mb-3">Reschedule <t t-out="appointment.name"/> (<t t-out="appointment.pet_id.name"/>)</h3>
+                <form method="get" t-attf-action="/my/appointments/#{appointment.id}/reschedule" class="row g-2 align-items-end mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">New Date</label>
+                        <input type="date" name="target_date" class="form-control" t-att-value="selected_date"/>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-secondary w-100">Check Slots</button>
+                    </div>
+                </form>
+                <form t-if="slots" method="post" t-attf-action="/my/appointments/#{appointment.id}/reschedule/submit">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="mb-3">
+                        <label class="form-label">Available Slots</label>
+                        <select name="start_utc" class="form-select" required="required">
+                            <t t-foreach="slots" t-as="s">
+                                <option t-att-value="s['start_utc']">
+                                    <t t-out="s['label']"/> — <t t-out="s['staff_name']"/> (<t t-out="s['resource_name']"/>)
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save New Slot</button>
+                </form>
+                <div t-if="not slots" class="alert alert-warning">No available slots on this date.</div>
+            </div>
+        </t>
+    </template>
+
+    <!-- My Boarding Stays -->
+    <template id="portal_my_boarding" name="My Boarding Stays">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <h3 class="mb-3">My Boarding Stays</h3>
+                <table class="table table-hover">
+                    <thead>
+                        <tr><th>Reference</th><th>Pet</th><th>Kennel</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Balance</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-if="not stays"><td colspan="8" class="text-muted text-center">No boarding stays recorded yet.</td></tr>
+                        <tr t-foreach="stays" t-as="b">
+                            <td><t t-out="b.name"/></td>
+                            <td><t t-out="b.pet_id.name"/></td>
+                            <td><t t-out="b.kennel_id.code"/></td>
+                            <td><t t-out="b.check_in_date"/></td>
+                            <td><t t-out="b.check_out_date"/></td>
+                            <td><t t-out="b.nights"/></td>
+                            <td><t t-out="'%.2f' % b.outstanding_balance"/></td>
+                            <td><span class="badge text-bg-info"><t t-out="dict(b._fields['state'].selection).get(b.state)"/></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>

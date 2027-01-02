@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_clinic_resource_list" model="ir.ui.view">
+        <field name="name">pashumitra.clinic.resource.list</field>
+        <field name="model">pashumitra.clinic.resource</field>
+        <field name="arch" type="xml">
+            <list string="Clinic Resources">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="resource_type" widget="badge"/>
+                <field name="capacity"/>
+                <field name="appointment_count"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clinic_resource_form" model="ir.ui.view">
+        <field name="name">pashumitra.clinic.resource.form</field>
+        <field name="model">pashumitra.clinic.resource</field>
+        <field name="arch" type="xml">
+            <form string="Clinic Resource">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="resource_type"/>
+                        </group>
+                        <group>
+                            <field name="capacity"/>
+                            <field name="appointment_count"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Equipment / Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_clinic_resource" model="ir.actions.act_window">
+        <field name="name">Rooms &amp; Grooming Bay</field>
+        <field name="res_model">pashumitra.clinic.resource</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

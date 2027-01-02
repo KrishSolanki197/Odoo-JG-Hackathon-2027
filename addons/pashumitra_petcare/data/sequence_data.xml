@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_pashumitra_pet" model="ir.sequence">
+            <field name="name">PashuMitra Pet ID</field>
+            <field name="code">pashumitra.pet</field>
+            <field name="prefix">PET/</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_pashumitra_enquiry" model="ir.sequence">
+            <field name="name">PashuMitra Enquiry Reference</field>
+            <field name="code">pashumitra.enquiry</field>
+            <field name="prefix">ENQ/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_pashumitra_appointment" model="ir.sequence">
+            <field name="name">PashuMitra Appointment Reference</field>
+            <field name="code">pashumitra.appointment</field>
+            <field name="prefix">APT/%(year)s/</field>
+            <field name="padding">5</field>
+        </record>
+
+        <record id="seq_pashumitra_consultation" model="ir.sequence">
+            <field name="name">PashuMitra Consultation Reference</field>
+            <field name="code">pashumitra.consultation</field>
+            <field name="prefix">CON/%(year)s/</field>
+            <field name="padding">5</field>
+        </record>
+
+        <record id="seq_pashumitra_prescription" model="ir.sequence">
+            <field name="name">PashuMitra Prescription Reference</field>
+            <field name="code">pashumitra.prescription</field>
+            <field name="prefix">RX/%(year)s/</field>
+            <field name="padding">5</field>
+        </record>
+
+        <record id="seq_pashumitra_vaccination" model="ir.sequence">
+            <field name="name">PashuMitra Vaccination Reference</field>
+            <field name="code">pashumitra.vaccination</field>
+            <field name="prefix">VAX/%(year)s/</field>
+            <field name="padding">5</field>
+        </record>
+
+        <record id="seq_pashumitra_boarding" model="ir.sequence">
+            <field name="name">PashuMitra Boarding Reference</field>
+            <field name="code">pashumitra.boarding</field>
+            <field name="prefix">BRD/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_pashumitra_wellness_membership" model="ir.sequence">
+            <field name="name">PashuMitra Wellness Membership Reference</field>
+            <field name="code">pashumitra.wellness.membership</field>
+            <field name="prefix">WEL/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+</odoo>

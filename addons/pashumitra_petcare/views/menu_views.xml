@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root App Menu -->
+    <menuitem id="menu_pashumitra_root"
+              name="PashuMitra"
+              sequence="10"
+              groups="pashumitra_petcare.group_pashumitra_caretaker,pashumitra_petcare.group_pashumitra_groomer,pashumitra_petcare.group_pashumitra_front_desk,pashumitra_petcare.group_pashumitra_vet,pashumitra_petcare.group_pashumitra_manager"/>
+
+    <!-- 1. Dashboard -->
+    <menuitem id="menu_pashumitra_dashboard"
+              name="Dashboard"
+              parent="menu_pashumitra_root"
+              action="action_pashumitra_dashboard"
+              sequence="10"
+              groups="pashumitra_petcare.group_pashumitra_manager"/>
+
+    <!-- 2. Pet Management -->
+    <menuitem id="menu_pashumitra_pets_root"
+              name="Pet Management"
+              parent="menu_pashumitra_root"
+              sequence="20"/>
+    <menuitem id="menu_pashumitra_pets"
+              name="Pets"
+              parent="menu_pashumitra_pets_root"
+              action="action_pashumitra_pet"
+              sequence="10"/>
+    <menuitem id="menu_pashumitra_pet_parents"
+              name="Pet Parents"
+              parent="menu_pashumitra_pets_root"
+              action="action_pashumitra_pet_parents"
+              sequence="20"/>
+    <menuitem id="menu_pashumitra_pet_weights"
+              name="Weight History"
+              parent="menu_pashumitra_pets_root"
+              action="action_pashumitra_pet_weight"
+              sequence="30"/>
+
+    <!-- 3. Enquiries -->
+    <menuitem id="menu_pashumitra_enquiries"
+              name="Enquiries"
+              parent="menu_pashumitra_root"
+              action="action_pashumitra_enquiry"
+              sequence="30"
+              groups="pashumitra_petcare.group_pashumitra_front_desk,pashumitra_petcare.group_pashumitra_manager"/>
+
+    <!-- 4. Appointments -->
+    <menuitem id="menu_pashumitra_appointments"
+              name="Appointments"
+              parent="menu_pashumitra_root"
+              action="action_pashumitra_appointment"
+              sequence="40"/>
+
+    <!-- 5. Veterinary Management -->
+    <menuitem id="menu_pashumitra_vet_root"
+              name="Veterinary Management"
+              parent="menu_pashumitra_root"
+              sequence="50"
+              groups="pashumitra_petcare.group_pashumitra_vet,pashumitra_petcare.group_pashumitra_front_desk"/>
+    <menuitem id="menu_pashumitra_consultations"
+              name="Consultations"
+              parent="menu_pashumitra_vet_root"
+              action="action_pashumitra_consultation"
+              sequence="10"
+              groups="pashumitra_petcare.group_pashumitra_vet"/>
+    <menuitem id="menu_pashumitra_prescriptions"
+              name="Prescriptions"
+              parent="menu_pashumitra_vet_root"
+              action="action_pashumitra_prescription"
+              sequence="20"
+              groups="pashumitra_petcare.group_pashumitra_vet"/>
+    <menuitem id="menu_pashumitra_vaccinations"
+              name="Vaccinations"
+              parent="menu_pashumitra_vet_root"
+              action="action_pashumitra_vaccination"
+              sequence="30"/>
+
+    <!-- 6. Grooming -->
+    <menuitem id="menu_pashumitra_grooming"
+              name="Grooming"
+              parent="menu_pashumitra_root"
+              action="action_pashumitra_grooming_appointments"
+              sequence="60"
+              groups="pashumitra_petcare.group_pashumitra_groomer,pashumitra_petcare.group_pashumitra_front_desk,pashumitra_petcare.group_pashumitra_manager"/>
+
+    <!-- 7. Boarding -->
+    <menuitem id="menu_pashumitra_boarding_root"
+              name="Boarding"
+              parent="menu_pashumitra_root"
+              sequence="70"/>
+    <menuitem id="menu_pashumitra_boarding"
+              name="Reservations"
+              parent="menu_pashumitra_boarding_root"
+              action="action_pashumitra_boarding"
+              sequence="10"
+              groups="pashumitra_petcare.group_pashumitra_front_desk,pashumitra_petcare.group_pashumitra_vet,pashumitra_petcare.group_pashumitra_manager"/>
+    <menuitem id="menu_pashumitra_boarding_tasks"
+              name="Daily Care Checklist"
+              parent="menu_pashumitra_boarding_root"
+              action="action_pashumitra_boarding_care_task"
+              sequence="20"/>
+    <menuitem id="menu_pashumitra_kennels"
+              name="Kennels"
+              parent="menu_pashumitra_boarding_root"
+              action="action_pashumitra_kennel"
+              sequence="30"/>
+
+    <!-- 8. Inventory -->
+    <menuitem id="menu_pashumitra_inventory_root"
+              name="Inventory"
+              parent="menu_pashumitra_root"
+              sequence="80"
+              groups="pashumitra_petcare.group_pashumitra_front_desk,pashumitra_petcare.group_pashumitra_vet,pashumitra_petcare.group_pashumitra_manager"/>
+    <menuitem id="menu_pashumitra_pharmacy_products"
+              name="Pharmacy &amp; Pet Food"
+              parent="menu_pashumitra_inventory_root"
+              action="action_pashumitra_pharmacy_products"
+              sequence="10"/>
+    <menuitem id="menu_pashumitra_vaccine_lots"
+              name="Batches &amp; Expiry"
+              parent="menu_pashumitra_inventory_root"
+              action="action_pashumitra_vaccine_lots"
+              sequence="20"/>
+
+    <!-- 9. Billing -->
+    <menuitem id="menu_pashumitra_billing_root"
+              name="Billing"
+              parent="menu_pashumitra_root"
+              sequence="90"
+              groups="pashumitra_petcare.group_pashumitra_front_desk,pashumitra_petcare.group_pashumitra_manager"/>
+    <menuitem id="menu_pashumitra_sale_orders"
+              name="Orders &amp; Pharmacy Sales"
+              parent="menu_pashumitra_billing_root"
+              action="action_pashumitra_sale_orders"
+              sequence="10"/>
+    <menuitem id="menu_pashumitra_invoices"
+              name="Clinic Invoices"
+              parent="menu_pashumitra_billing_root"
+              action="action_pashumitra_invoices"
+              sequence="20"
+              groups="pashumitra_petcare.group_pashumitra_manager"/>
+    <menuitem id="menu_pashumitra_memberships"
+              name="Wellness Memberships"
+              parent="menu_pashumitra_billing_root"
+              action="action_pashumitra_wellness_membership"
+              sequence="30"/>
+
+    <!-- 10. Configuration -->
+    <menuitem id="menu_pashumitra_config_root"
+              name="Configuration"
+              parent="menu_pashumitra_root"
+              sequence="100"
+              groups="pashumitra_petcare.group_pashumitra_manager"/>
+    <menuitem id="menu_pashumitra_staff"
+              name="Staff Roster"
+              parent="menu_pashumitra_config_root"
+              action="action_pashumitra_staff"
+              sequence="10"/>
+    <menuitem id="menu_pashumitra_staff_unavailability"
+              name="Staff Unavailability"
+              parent="menu_pashumitra_config_root"
+              action="action_pashumitra_staff_unavailability"
+              sequence="20"/>
+    <menuitem id="menu_pashumitra_clinic_resources"
+              name="Rooms &amp; Grooming Bay"
+              parent="menu_pashumitra_config_root"
+              action="action_pashumitra_clinic_resource"
+              sequence="30"/>
+    <menuitem id="menu_pashumitra_service_packages"
+              name="Service Packages"
+              parent="menu_pashumitra_config_root"
+              action="action_pashumitra_service_package"
+              sequence="40"/>
+</odoo>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_kennel_list" model="ir.ui.view">
+        <field name="name">pashumitra.kennel.list</field>
+        <field name="model">pashumitra.kennel</field>
+        <field name="arch" type="xml">
+            <list string="Boarding Kennels">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="species_type" widget="badge" decoration-info="species_type == 'dog'" decoration-warning="species_type == 'cat'"/>
+                <field name="capacity"/>
+                <field name="current_status" widget="badge" decoration-success="current_status == 'available'" decoration-danger="current_status == 'occupied'" decoration-warning="current_status == 'reserved'"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_kennel_kanban" model="ir.ui.view">
+        <field name="name">pashumitra.kennel.kanban</field>
+        <field name="model">pashumitra.kennel</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="species_type">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="species_type"/>
+                <field name="current_status"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong class="fs-5"><field name="code"/></strong>
+                            <field name="current_status" widget="badge" decoration-success="current_status == 'available'" decoration-danger="current_status == 'occupied'" decoration-warning="current_status == 'reserved'"/>
+                        </div>
+                        <div class="text-muted small"><field name="name"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_kennel_form" model="ir.ui.view">
+        <field name="name">pashumitra.kennel.form</field>
+        <field name="model">pashumitra.kennel</field>
+        <field name="arch" type="xml">
+            <form string="Boarding Kennel">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="species_type"/>
+                        </group>
+                        <group>
+                            <field name="capacity"/>
+                            <field name="current_status" widget="badge"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Amenities / Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_kennel" model="ir.actions.act_window">
+        <field name="name">Kennels</field>
+        <field name="res_model">pashumitra.kennel</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>

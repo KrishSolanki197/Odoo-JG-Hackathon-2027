@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_boarding_care_task_list" model="ir.ui.view">
+        <field name="name">pashumitra.boarding.care.task.list</field>
+        <field name="model">pashumitra.boarding.care.task</field>
+        <field name="arch" type="xml">
+            <list string="Daily Boarding Care Checklist" decoration-success="is_completed" decoration-warning="not is_completed and task_type == 'medication'">
+                <field name="due_datetime"/>
+                <field name="boarding_id"/>
+                <field name="kennel_id"/>
+                <field name="pet_id"/>
+                <field name="task_type" widget="badge"/>
+                <field name="name"/>
+                <field name="caretaker_id"/>
+                <field name="is_completed"/>
+                <button name="action_mark_completed" string="Done" type="object" icon="fa-check" invisible="is_completed"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_boarding_care_task_form" model="ir.ui.view">
+        <field name="name">pashumitra.boarding.care.task.form</field>
+        <field name="model">pashumitra.boarding.care.task</field>
+        <field name="arch" type="xml">
+            <form string="Boarding Care Task">
+                <header>
+                    <button name="action_mark_completed" string="Mark Completed" type="object" class="btn-primary" invisible="is_completed"/>
+                    <button name="action_reopen" string="Reopen" type="object" invisible="not is_completed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="boarding_id"/>
+                            <field name="pet_id"/>
+                            <field name="kennel_id"/>
+                            <field name="task_type"/>
+                        </group>
+                        <group>
+                            <field name="due_datetime"/>
+                            <field name="caretaker_id"/>
+                            <field name="is_completed"/>
+                            <field name="completed_datetime"/>
+                            <field name="completed_by_id"/>
+                        </group>
+                    </group>
+                    <group string="Care Instructions &amp; Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                    <group string="Daily Update Photo" invisible="task_type != 'photo_update'">
+                        <field name="photo" widget="image"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_boarding_care_task_search" model="ir.ui.view">
+        <field name="name">pashumitra.boarding.care.task.search</field>
+        <field name="model">pashumitra.boarding.care.task</field>
+        <field name="arch" type="xml">
+            <search string="Search Care Tasks">
+                <field name="name"/>
+                <field name="pet_id"/>
+                <field name="kennel_id"/>
+                <field name="caretaker_id"/>
+                <filter name="filter_pending" string="Pending" domain="[('is_completed', '=', False)]"/>
+                <filter name="filter_medication" string="Medication" domain="[('task_type', '=', 'medication')]"/>
+                <filter name="filter_feeding" string="Feeding" domain="[('task_type', '=', 'feeding')]"/>
+                <group>
+                    <filter name="group_type" string="Task Type" context="{'group_by': 'task_type'}"/>
+                    <filter name="group_caretaker" string="Caretaker" context="{'group_by': 'caretaker_id'}"/>
+                    <filter name="group_boarding" string="Boarding Stay" context="{'group_by': 'boarding_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_boarding_care_task" model="ir.actions.act_window">
+        <field name="name">Daily Care Checklist</field>
+        <field name="res_model">pashumitra.boarding.care.task</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_boarding_care_task_search"/>
+        <field name="context">{'search_default_filter_pending': 1}</field>
+    </record>
+</odoo>

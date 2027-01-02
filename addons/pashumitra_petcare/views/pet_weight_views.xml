@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pet_weight_list" model="ir.ui.view">
+        <field name="name">pashumitra.pet.weight.list</field>
+        <field name="model">pashumitra.pet.weight</field>
+        <field name="arch" type="xml">
+            <list string="Pet Weight History" editable="bottom">
+                <field name="measured_date"/>
+                <field name="pet_id"/>
+                <field name="owner_id" optional="show"/>
+                <field name="weight_kg"/>
+                <field name="recorded_by_id" optional="show"/>
+                <field name="notes"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pet_weight_form" model="ir.ui.view">
+        <field name="name">pashumitra.pet.weight.form</field>
+        <field name="model">pashumitra.pet.weight</field>
+        <field name="arch" type="xml">
+            <form string="Weight Measurement">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="pet_id"/>
+                            <field name="owner_id"/>
+                            <field name="measured_date"/>
+                        </group>
+                        <group>
+                            <field name="weight_kg"/>
+                            <field name="recorded_by_id"/>
+                            <field name="notes"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pet_weight_graph" model="ir.ui.view">
+        <field name="name">pashumitra.pet.weight.graph</field>
+        <field name="model">pashumitra.pet.weight</field>
+        <field name="arch" type="xml">
+            <graph string="Weight Trend" type="line">
+                <field name="measured_date" interval="month"/>
+                <field name="weight_kg" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_pet_weight" model="ir.actions.act_window">
+        <field name="name">Weight History</field>
+        <field name="res_model">pashumitra.pet.weight</field>
+        <field name="view_mode">list,graph,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_staff_list" model="ir.ui.view">
+        <field name="name">pashumitra.staff.list</field>
+        <field name="model">pashumitra.staff</field>
+        <field name="arch" type="xml">
+            <list string="Clinic Staff">
+                <field name="name"/>
+                <field name="role" widget="badge"/>
+                <field name="is_senior_groomer"/>
+                <field name="specialization"/>
+                <field name="license_number" optional="show"/>
+                <field name="phone"/>
+                <field name="user_id" optional="show"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_staff_form" model="ir.ui.view">
+        <field name="name">pashumitra.staff.form</field>
+        <field name="model">pashumitra.staff</field>
+        <field name="arch" type="xml">
+            <form string="Clinic Staff Member">
+                <sheet>
+                    <field name="image_128" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Staff Full Name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Role &amp; Qualifications">
+                            <field name="role"/>
+                            <field name="is_senior_groomer" invisible="role != 'groomer'"/>
+                            <field name="license_number" invisible="role != 'veterinarian'"/>
+                            <field name="specialization"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Account &amp; Contact">
+                            <field name="user_id"/>
+                            <field name="partner_id"/>
+                            <field name="phone"/>
+                            <field name="email"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Unavailability / Leave" name="unavailability">
+                            <field name="unavailability_ids">
+                                <list editable="bottom">
+                                    <field name="reason_type"/>
+                                    <field name="start_datetime"/>
+                                    <field name="end_datetime"/>
+                                    <field name="notes"/>
+                                    <field name="conflicting_appointment_count" string="Conflicts"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_staff_unavailability_list" model="ir.ui.view">
+        <field name="name">pashumitra.staff.unavailability.list</field>
+        <field name="model">pashumitra.staff.unavailability</field>
+        <field name="arch" type="xml">
+            <list string="Staff Unavailability" decoration-warning="has_conflicting_appointments">
+                <field name="staff_id"/>
+                <field name="reason_type"/>
+                <field name="start_datetime"/>
+                <field name="end_datetime"/>
+                <field name="notes"/>
+                <field name="has_conflicting_appointments" invisible="1"/>
+                <field name="conflicting_appointment_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_staff" model="ir.actions.act_window">
+        <field name="name">Staff Roster</field>
+        <field name="res_model">pashumitra.staff</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_pashumitra_staff_unavailability" model="ir.actions.act_window">
+        <field name="name">Staff Unavailability</field>
+        <field name="res_model">pashumitra.staff.unavailability</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,113 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pet_caretaker,pashumitra.pet caretaker,model_pashumitra_pet,group_pashumitra_caretaker,1,0,0,0
+access_pet_groomer,pashumitra.pet groomer,model_pashumitra_pet,group_pashumitra_groomer,1,0,0,0
+access_pet_front_desk,pashumitra.pet front_desk,model_pashumitra_pet,group_pashumitra_front_desk,1,1,1,0
+access_pet_vet,pashumitra.pet vet,model_pashumitra_pet,group_pashumitra_vet,1,1,1,0
+access_pet_manager,pashumitra.pet manager,model_pashumitra_pet,group_pashumitra_manager,1,1,1,1
+access_pet_portal,pashumitra.pet portal,model_pashumitra_pet,base.group_portal,1,0,0,0
+
+access_pet_weight_caretaker,pashumitra.pet.weight caretaker,model_pashumitra_pet_weight,group_pashumitra_caretaker,1,0,0,0
+access_pet_weight_groomer,pashumitra.pet.weight groomer,model_pashumitra_pet_weight,group_pashumitra_groomer,1,0,0,0
+access_pet_weight_front_desk,pashumitra.pet.weight front_desk,model_pashumitra_pet_weight,group_pashumitra_front_desk,1,1,1,0
+access_pet_weight_vet,pashumitra.pet.weight vet,model_pashumitra_pet_weight,group_pashumitra_vet,1,1,1,0
+access_pet_weight_manager,pashumitra.pet.weight manager,model_pashumitra_pet_weight,group_pashumitra_manager,1,1,1,1
+access_pet_weight_portal,pashumitra.pet.weight portal,model_pashumitra_pet_weight,base.group_portal,1,0,0,0
+
+access_enquiry_front_desk,pashumitra.enquiry front_desk,model_pashumitra_enquiry,group_pashumitra_front_desk,1,1,1,0
+access_enquiry_vet,pashumitra.enquiry vet,model_pashumitra_enquiry,group_pashumitra_vet,1,0,0,0
+access_enquiry_groomer,pashumitra.enquiry groomer,model_pashumitra_enquiry,group_pashumitra_groomer,1,0,0,0
+access_enquiry_manager,pashumitra.enquiry manager,model_pashumitra_enquiry,group_pashumitra_manager,1,1,1,1
+
+access_staff_caretaker,pashumitra.staff caretaker,model_pashumitra_staff,group_pashumitra_caretaker,1,0,0,0
+access_staff_groomer,pashumitra.staff groomer,model_pashumitra_staff,group_pashumitra_groomer,1,0,0,0
+access_staff_front_desk,pashumitra.staff front_desk,model_pashumitra_staff,group_pashumitra_front_desk,1,0,0,0
+access_staff_vet,pashumitra.staff vet,model_pashumitra_staff,group_pashumitra_vet,1,0,0,0
+access_staff_manager,pashumitra.staff manager,model_pashumitra_staff,group_pashumitra_manager,1,1,1,0
+access_staff_admin,pashumitra.staff admin,model_pashumitra_staff,group_pashumitra_admin,1,1,1,1
+access_staff_portal,pashumitra.staff portal,model_pashumitra_staff,base.group_portal,1,0,0,0
+
+access_staff_unavail_caretaker,pashumitra.staff.unavailability caretaker,model_pashumitra_staff_unavailability,group_pashumitra_caretaker,1,0,0,0
+access_staff_unavail_groomer,pashumitra.staff.unavailability groomer,model_pashumitra_staff_unavailability,group_pashumitra_groomer,1,0,0,0
+access_staff_unavail_front_desk,pashumitra.staff.unavailability front_desk,model_pashumitra_staff_unavailability,group_pashumitra_front_desk,1,1,1,0
+access_staff_unavail_vet,pashumitra.staff.unavailability vet,model_pashumitra_staff_unavailability,group_pashumitra_vet,1,1,1,0
+access_staff_unavail_manager,pashumitra.staff.unavailability manager,model_pashumitra_staff_unavailability,group_pashumitra_manager,1,1,1,1
+
+access_resource_caretaker,pashumitra.clinic.resource caretaker,model_pashumitra_clinic_resource,group_pashumitra_caretaker,1,0,0,0
+access_resource_groomer,pashumitra.clinic.resource groomer,model_pashumitra_clinic_resource,group_pashumitra_groomer,1,0,0,0
+access_resource_front_desk,pashumitra.clinic.resource front_desk,model_pashumitra_clinic_resource,group_pashumitra_front_desk,1,0,0,0
+access_resource_vet,pashumitra.clinic.resource vet,model_pashumitra_clinic_resource,group_pashumitra_vet,1,0,0,0
+access_resource_manager,pashumitra.clinic.resource manager,model_pashumitra_clinic_resource,group_pashumitra_manager,1,1,1,1
+access_resource_portal,pashumitra.clinic.resource portal,model_pashumitra_clinic_resource,base.group_portal,1,0,0,0
+
+access_appointment_caretaker,pashumitra.appointment caretaker,model_pashumitra_appointment,group_pashumitra_caretaker,1,0,0,0
+access_appointment_groomer,pashumitra.appointment groomer,model_pashumitra_appointment,group_pashumitra_groomer,1,1,0,0
+access_appointment_front_desk,pashumitra.appointment front_desk,model_pashumitra_appointment,group_pashumitra_front_desk,1,1,1,0
+access_appointment_vet,pashumitra.appointment vet,model_pashumitra_appointment,group_pashumitra_vet,1,1,1,0
+access_appointment_manager,pashumitra.appointment manager,model_pashumitra_appointment,group_pashumitra_manager,1,1,1,1
+access_appointment_portal,pashumitra.appointment portal,model_pashumitra_appointment,base.group_portal,1,1,1,0
+
+access_consultation_vet,pashumitra.consultation vet,model_pashumitra_consultation,group_pashumitra_vet,1,1,1,0
+access_consultation_manager,pashumitra.consultation manager,model_pashumitra_consultation,group_pashumitra_manager,1,1,1,0
+access_consultation_admin,pashumitra.consultation admin,model_pashumitra_consultation,group_pashumitra_admin,1,1,1,1
+access_consultation_portal,pashumitra.consultation portal,model_pashumitra_consultation,base.group_portal,1,0,0,0
+
+access_prescription_vet,pashumitra.prescription vet,model_pashumitra_prescription,group_pashumitra_vet,1,1,1,0
+access_prescription_manager,pashumitra.prescription manager,model_pashumitra_prescription,group_pashumitra_manager,1,1,1,0
+access_prescription_admin,pashumitra.prescription admin,model_pashumitra_prescription,group_pashumitra_admin,1,1,1,1
+access_prescription_portal,pashumitra.prescription portal,model_pashumitra_prescription,base.group_portal,1,0,0,0
+
+access_prescription_line_vet,pashumitra.prescription.line vet,model_pashumitra_prescription_line,group_pashumitra_vet,1,1,1,1
+access_prescription_line_manager,pashumitra.prescription.line manager,model_pashumitra_prescription_line,group_pashumitra_manager,1,1,1,1
+access_prescription_line_portal,pashumitra.prescription.line portal,model_pashumitra_prescription_line,base.group_portal,1,0,0,0
+
+access_vaccination_front_desk,pashumitra.vaccination front_desk,model_pashumitra_vaccination,group_pashumitra_front_desk,1,0,0,0
+access_vaccination_vet,pashumitra.vaccination vet,model_pashumitra_vaccination,group_pashumitra_vet,1,1,1,0
+access_vaccination_manager,pashumitra.vaccination manager,model_pashumitra_vaccination,group_pashumitra_manager,1,1,1,1
+access_vaccination_portal,pashumitra.vaccination portal,model_pashumitra_vaccination,base.group_portal,1,0,0,0
+
+access_service_package_front_desk,pashumitra.service.package front_desk,model_pashumitra_service_package,group_pashumitra_front_desk,1,0,0,0
+access_service_package_vet,pashumitra.service.package vet,model_pashumitra_service_package,group_pashumitra_vet,1,0,0,0
+access_service_package_groomer,pashumitra.service.package groomer,model_pashumitra_service_package,group_pashumitra_groomer,1,0,0,0
+access_service_package_manager,pashumitra.service.package manager,model_pashumitra_service_package,group_pashumitra_manager,1,1,1,1
+access_service_package_portal,pashumitra.service.package portal,model_pashumitra_service_package,base.group_portal,1,0,0,0
+
+access_package_benefit_front_desk,pashumitra.package.benefit front_desk,model_pashumitra_package_benefit,group_pashumitra_front_desk,1,0,0,0
+access_package_benefit_vet,pashumitra.package.benefit vet,model_pashumitra_package_benefit,group_pashumitra_vet,1,0,0,0
+access_package_benefit_manager,pashumitra.package.benefit manager,model_pashumitra_package_benefit,group_pashumitra_manager,1,1,1,1
+
+access_wellness_membership_front_desk,pashumitra.wellness.membership front_desk,model_pashumitra_wellness_membership,group_pashumitra_front_desk,1,1,1,0
+access_wellness_membership_vet,pashumitra.wellness.membership vet,model_pashumitra_wellness_membership,group_pashumitra_vet,1,0,0,0
+access_wellness_membership_manager,pashumitra.wellness.membership manager,model_pashumitra_wellness_membership,group_pashumitra_manager,1,1,1,1
+access_wellness_membership_portal,pashumitra.wellness.membership portal,model_pashumitra_wellness_membership,base.group_portal,1,0,0,0
+
+access_wellness_usage_front_desk,pashumitra.wellness.benefit.usage front_desk,model_pashumitra_wellness_benefit_usage,group_pashumitra_front_desk,1,1,1,0
+access_wellness_usage_vet,pashumitra.wellness.benefit.usage vet,model_pashumitra_wellness_benefit_usage,group_pashumitra_vet,1,1,1,0
+access_wellness_usage_manager,pashumitra.wellness.benefit.usage manager,model_pashumitra_wellness_benefit_usage,group_pashumitra_manager,1,1,1,1
+
+access_kennel_caretaker,pashumitra.kennel caretaker,model_pashumitra_kennel,group_pashumitra_caretaker,1,0,0,0
+access_kennel_front_desk,pashumitra.kennel front_desk,model_pashumitra_kennel,group_pashumitra_front_desk,1,0,0,0
+access_kennel_vet,pashumitra.kennel vet,model_pashumitra_kennel,group_pashumitra_vet,1,0,0,0
+access_kennel_manager,pashumitra.kennel manager,model_pashumitra_kennel,group_pashumitra_manager,1,1,1,1
+
+access_boarding_caretaker,pashumitra.boarding caretaker,model_pashumitra_boarding,group_pashumitra_caretaker,1,0,0,0
+access_boarding_front_desk,pashumitra.boarding front_desk,model_pashumitra_boarding,group_pashumitra_front_desk,1,1,1,0
+access_boarding_vet,pashumitra.boarding vet,model_pashumitra_boarding,group_pashumitra_vet,1,1,0,0
+access_boarding_manager,pashumitra.boarding manager,model_pashumitra_boarding,group_pashumitra_manager,1,1,1,1
+access_boarding_portal,pashumitra.boarding portal,model_pashumitra_boarding,base.group_portal,1,0,0,0
+
+access_boarding_task_caretaker,pashumitra.boarding.care.task caretaker,model_pashumitra_boarding_care_task,group_pashumitra_caretaker,1,1,0,0
+access_boarding_task_front_desk,pashumitra.boarding.care.task front_desk,model_pashumitra_boarding_care_task,group_pashumitra_front_desk,1,1,1,0
+access_boarding_task_vet,pashumitra.boarding.care.task vet,model_pashumitra_boarding_care_task,group_pashumitra_vet,1,1,1,0
+access_boarding_task_manager,pashumitra.boarding.care.task manager,model_pashumitra_boarding_care_task,group_pashumitra_manager,1,1,1,1
+access_boarding_task_portal,pashumitra.boarding.care.task portal,model_pashumitra_boarding_care_task,base.group_portal,1,0,0,0
+
+access_dashboard_manager,pashumitra.dashboard manager,model_pashumitra_dashboard,group_pashumitra_manager,1,1,1,1
+access_dashboard_admin,pashumitra.dashboard admin,model_pashumitra_dashboard,group_pashumitra_admin,1,1,1,1
+
+access_wizard_reschedule_front_desk,pashumitra.appointment.reschedule.wizard front_desk,model_pashumitra_appointment_reschedule_wizard,group_pashumitra_front_desk,1,1,1,1
+access_wizard_reschedule_vet,pashumitra.appointment.reschedule.wizard vet,model_pashumitra_appointment_reschedule_wizard,group_pashumitra_vet,1,1,1,1
+access_wizard_reschedule_groomer,pashumitra.appointment.reschedule.wizard groomer,model_pashumitra_appointment_reschedule_wizard,group_pashumitra_groomer,1,1,1,1
+access_wizard_reschedule_manager,pashumitra.appointment.reschedule.wizard manager,model_pashumitra_appointment_reschedule_wizard,group_pashumitra_manager,1,1,1,1
+
+access_wizard_checkout_front_desk,pashumitra.boarding.checkout.wizard front_desk,model_pashumitra_boarding_checkout_wizard,group_pashumitra_front_desk,1,1,1,1
+access_wizard_checkout_manager,pashumitra.boarding.checkout.wizard manager,model_pashumitra_boarding_checkout_wizard,group_pashumitra_manager,1,1,1,1

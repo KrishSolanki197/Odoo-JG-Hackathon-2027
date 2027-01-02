@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_boarding_list" model="ir.ui.view">
+        <field name="name">pashumitra.boarding.list</field>
+        <field name="model">pashumitra.boarding</field>
+        <field name="arch" type="xml">
+            <list string="Boarding Reservations">
+                <field name="name"/>
+                <field name="pet_id"/>
+                <field name="owner_id"/>
+                <field name="kennel_id"/>
+                <field name="check_in_date"/>
+                <field name="check_out_date"/>
+                <field name="nights"/>
+                <field name="total_amount"/>
+                <field name="advance_received"/>
+                <field name="outstanding_balance"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-primary="state == 'confirmed'" decoration-warning="state == 'checked_in'" decoration-success="state == 'checked_out'" decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_boarding_form" model="ir.ui.view">
+        <field name="name">pashumitra.boarding.form</field>
+        <field name="model">pashumitra.boarding</field>
+        <field name="arch" type="xml">
+            <form string="Pet Boarding Reservation">
+                <header>
+                    <button name="action_confirm" string="Confirm Booking" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_create_advance_invoice" string="Create 50% Advance Invoice" type="object" class="btn-secondary" invisible="state in ('cancelled', 'checked_out') or advance_invoice_id" groups="pashumitra_petcare.group_pashumitra_front_desk"/>
+                    <button name="action_check_in" string="Check In" type="object" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_generate_care_tasks" string="Generate Care Checklist" type="object" class="btn-secondary" invisible="state in ('cancelled', 'checked_out')"/>
+                    <button name="action_open_checkout_wizard" string="Check Out &amp; Final Bill" type="object" class="btn-success" invisible="state != 'checked_in'"/>
+                    <button name="action_cancel" string="Cancel" type="object" confirm="Cancel this boarding reservation and release the kennel?" invisible="state in ('checked_in', 'checked_out', 'cancelled')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,checked_in,checked_out"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_care_tasks" type="object" class="oe_stat_button" icon="fa-tasks">
+                            <field name="completed_task_count" widget="statinfo" string="Done Tasks"/>
+                        </button>
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Pet &amp; Kennel (Species-Separated)">
+                            <field name="pet_id" readonly="state in ('checked_in', 'checked_out')"/>
+                            <field name="pet_species"/>
+                            <field name="owner_id" readonly="state in ('checked_in', 'checked_out')"/>
+                            <field name="kennel_id" domain="[('species_type', '=', pet_species), ('active', '=', True)]" readonly="state in ('checked_in', 'checked_out')"/>
+                            <field name="kennel_species"/>
+                            <field name="enquiry_id" invisible="not enquiry_id"/>
+                        </group>
+                        <group string="Dates &amp; Billing">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="check_in_date" readonly="state in ('checked_in', 'checked_out')"/>
+                            <field name="check_out_date" readonly="state == 'checked_out'"/>
+                            <field name="nights"/>
+                            <field name="rate_per_night"/>
+                            <field name="total_amount" class="fw-bold"/>
+                            <field name="advance_required"/>
+                            <field name="advance_received"/>
+                            <field name="outstanding_balance" class="fw-bold text-danger"/>
+                            <field name="advance_invoice_id" invisible="not advance_invoice_id"/>
+                            <field name="final_invoice_id" invisible="not final_invoice_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Diet &amp; Medication Instructions" name="care_instructions">
+                            <group>
+                                <field name="special_diet" placeholder="Meal timings, portion sizes, food allergies..."/>
+                                <field name="medication_instructions" placeholder="Veterinary-prescribed doses &amp; timings (creates daily medication task)"/>
+                                <field name="special_notes"/>
+                            </group>
+                        </page>
+                        <page string="Daily Care Checklist" name="care_tasks">
+                            <field name="care_task_ids">
+                                <list decoration-success="is_completed">
+                                    <field name="due_datetime"/>
+                                    <field name="task_type" widget="badge"/>
+                                    <field name="name"/>
+                                    <field name="caretaker_id"/>
+                                    <field name="is_completed"/>
+                                    <button name="action_mark_completed" string="Complete" type="object" icon="fa-check" invisible="is_completed"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_boarding_calendar" model="ir.ui.view">
+        <field name="name">pashumitra.boarding.calendar</field>
+        <field name="model">pashumitra.boarding</field>
+        <field name="arch" type="xml">
+            <calendar string="Kennel Reservations" date_start="check_in_date" date_stop="check_out_date" color="kennel_id" mode="month">
+                <field name="pet_id"/>
+                <field name="kennel_id"/>
+                <field name="state" filters="1"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_boarding_search" model="ir.ui.view">
+        <field name="name">pashumitra.boarding.search</field>
+        <field name="model">pashumitra.boarding</field>
+        <field name="arch" type="xml">
+            <search string="Search Boarding Reservations">
+                <field name="name"/>
+                <field name="pet_id"/>
+                <field name="owner_id"/>
+                <field name="kennel_id"/>
+                <filter name="filter_checked_in" string="Currently Checked In" domain="[('state', '=', 'checked_in')]"/>
+                <filter name="filter_confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_dogs" string="Dog Boarding" domain="[('kennel_species', '=', 'dog')]"/>
+                <filter name="filter_cats" string="Cat Boarding" domain="[('kennel_species', '=', 'cat')]"/>
+                <group>
+                    <filter name="group_kennel" string="Kennel" context="{'group_by': 'kennel_id'}"/>
+                    <filter name="group_species" string="Species" context="{'group_by': 'kennel_species'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_boarding" model="ir.actions.act_window">
+        <field name="name">Boarding Reservations</field>
+        <field name="res_model">pashumitra.boarding</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="search_view_id" ref="view_boarding_search"/>
+    </record>
+</odoo>
